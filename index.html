@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>تندرست هوشمند | برنامه شخصی‌سازی‌شده تناسب اندام، تغذیه و سلامت</title>
+
+  <!-- فونت فارسی وزیرمتن -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==================== متغیرهای تم رنگی و استایل پایه ==================== */
+    :root {
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-glow: rgba(16, 185, 129, 0.35);
+      --accent-contrast: #022c22;
+    }
+
+    [data-accent="emerald"] {
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-glow: rgba(16, 185, 129, 0.35);
+      --accent-contrast: #022c22;
+    }
+
+    [data-accent="indigo"] {
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+      --accent-glow: rgba(99, 102, 241, 0.38);
+      --accent-contrast: #ffffff;
+    }
+
+    [data-accent="rose"] {
+      --accent: #f43f5e;
+      --accent-hover: #e11d48;
+      --accent-soft: rgba(244, 63, 94, 0.15);
+      --accent-glow: rgba(244, 63, 94, 0.38);
+      --accent-contrast: #ffffff;
+    }
+
+    [data-accent="cyan"] {
+      --accent: #06b6d4;
+      --accent-hover: #0891b2;
+      --accent-soft: rgba(6, 182, 212, 0.15);
+      --accent-glow: rgba(6, 182, 212, 0.38);
+      --accent-contrast: #083344;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Vazirmatn', system-ui, sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      box-shadow: 0 8px 20px -6px var(--accent-glow);
+    }
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+    }
+    .text-accent {
+      color: var(--accent);
+    }
+    .bg-accent-soft {
+      background-color: var(--accent-soft);
+    }
+    .border-accent {
+      border-color: var(--accent);
+    }
+
+    .glass-panel {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .auth-bg {
+      background: radial-gradient(circle at 15% 20%, var(--accent-soft), transparent 45%),
+                  radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.18), transparent 45%),
+                  linear-gradient(135deg, #0f172a 0%, #020617 100%);
+    }
+    html:not(.dark) .auth-bg {
+      background: radial-gradient(circle at 15% 20%, var(--accent-soft), transparent 45%),
+                  radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.14), transparent 45%),
+                  linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-float {
+      animation: floatSlow 4.8s ease-in-out infinite;
+    }
+
+    .mobile-bottom-nav {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300" data-accent="emerald">
+
+  <!-- ==================== صفحه ورود و ثبت‌نام شیشه‌ای (#authScreen) ==================== -->
+  <div id="authScreen" class="fixed inset-0 z-50 auth-bg overflow-y-auto flex items-center justify-center p-4">
+    <svg class="fixed inset-0 w-full h-full pointer-events-none opacity-25 dark:opacity-20" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="gridPattern" width="48" height="48" patternUnits="userSpaceOnUse">
+          <path d="M 48 0 L 0 0 0 48" fill="none" stroke="currentColor" stroke-width="0.6" class="text-slate-400 dark:text-slate-600" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#gridPattern)" />
+    </svg>
+
+    <div class="relative w-full max-w-md my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl btn-accent flex items-center justify-center shadow-lg">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm font-black tracking-tight">تندرست هوشمند</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">طراحی علمی و شخصی‌سازی‌شده تناسب اندام</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="openSupabaseConfigModal()" title="تنظیم دستی اتصال Supabase" class="px-2.5 py-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-[11px] font-extrabold shadow-sm hover:border-accent transition">
+            ⚙️ اتصال ابری
+          </button>
+          <button onclick="toggleDarkMode()" title="تغییر حالت شب و روز" class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm hover:scale-105 transition">
+            <span class="hidden dark:inline">☀️</span>
+            <span class="inline dark:hidden">🌙</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-panel bg-white/85 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+        <!-- بنر وضعیت اتصال Supabase -->
+        <div id="authCloudBanner" class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px]">
+          <span id="authCloudStatusText" class="font-bold text-slate-600 dark:text-slate-300">📴 حالت محلی/آزمایشی (بدون کلید ابری)</span>
+          <button onclick="openSupabaseConfigModal()" class="text-accent font-black hover:underline shrink-0">تنظیم سریع</button>
+        </div>
+
+        <!-- دکمه رسمی ورود با گوگل -->
+        <button onclick="handleGoogleLogin()" type="button" class="w-full py-3 px-4 rounded-2xl bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-black text-xs flex items-center justify-center gap-2.5 shadow-sm transition active:scale-[0.98]">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5.04c1.94 0 3.51.68 4.75 1.81l3.48-3.48C18.08 1.35 15.27 0 12 0 7.31 0 3.25 2.69 1.28 6.61l4.06 3.15C6.31 6.95 8.92 5.04 12 5.04z"/>
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.76 2.92c2.2-2.03 3.66-5.02 3.66-8.74z"/>
+            <path fill="#FBBC05" d="M5.34 14.24c-.24-.71-.38-1.47-.38-2.24s.14-1.53.38-2.24L1.28 6.61C.47 8.24 0 10.06 0 12s.47 3.76 1.28 5.39l4.06-3.15z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.76-2.92c-1.1.74-2.5 1.18-4.17 1.18-3.08 0-5.69-1.91-6.66-4.72l-4.06 3.15C3.25 21.31 7.31 24 12 24z"/>
+          </svg>
+          <span>ورود سریع با حساب گوگل (Google)</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-xs font-extrabold">
+          <button id="authTabLoginBtn" onclick="switchAuthMode('login')" class="py-2.5 rounded-xl btn-accent transition">ورود با ایمیل</button>
+          <button id="authTabRegBtn" onclick="switchAuthMode('register')" class="py-2.5 rounded-xl text-slate-600 dark:text-slate-300 transition">ساخت حساب جدید</button>
+        </div>
+
+        <!-- فرم ورود با ایمیل و رمز عبور -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="font-bold block mb-1.5 text-slate-700 dark:text-slate-200">ایمیل</label>
+            <input type="email" id="loginEmail" required placeholder="example@gmail.com" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-accent font-semibold text-left" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="font-bold text-slate-700 dark:text-slate-200">رمز عبور</label>
+              <button type="button" onclick="handleResetPassword()" class="text-[11px] font-extrabold text-accent hover:underline">فراموشی رمز عبور؟</button>
+            </div>
+            <input type="password" id="loginPassword" required placeholder="••••••••" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-accent font-semibold text-left" />
+          </div>
+          <button type="submit" id="loginSubmitBtn" class="w-full py-3 rounded-2xl btn-accent font-black text-sm transition active:scale-[0.98]">
+            ورود به تندرست هوشمند
+          </button>
+        </form>
+
+        <!-- فرم ثبت‌نام جدید با نام، نام خانوادگی، ایمیل و تیک حریم خصوصی -->
+        <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-bold block mb-1">نام</label>
+              <input type="text" id="regFirstName" required placeholder="مثلاً علی" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-semibold focus:outline-none focus:border-accent" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">نام خانوادگی</label>
+              <input type="text" id="regLastName" required placeholder="مثلاً رضایی" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-semibold focus:outline-none focus:border-accent" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="font-bold block mb-1">ایمیل</label>
+              <input type="email" id="regEmail" required placeholder="name@gmail.com" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-semibold text-left" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">رمز عبور (حداقل ۶ کاراکتر)</label>
+              <input type="password" id="regPassword" required minlength="6" placeholder="حداقل ۶ کاراکتر" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-semibold text-left" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="font-bold block mb-1">قد (س‌م)</label>
+              <input type="number" id="regHeight" required value="176" min="130" max="220" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-black" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">وزن فعلی</label>
+              <input type="number" step="0.1" id="regWeight" required value="76" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-black" />
+            </div>
+            <div>
+              <label class="font-bold block mb-1">وزن هدف</label>
+              <input type="number" step="0.1" id="regTargetWeight" required value="82" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-black" />
+            </div>
+          </div>
+          <label class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 cursor-pointer leading-relaxed">
+            <input type="checkbox" id="regConsentCheckbox" required class="mt-0.5 w-4 h-4 accent-emerald-500 shrink-0" />
+            <span class="text-[11px] text-slate-600 dark:text-slate-300 font-semibold">
+              موافقم اطلاعات ورزشی و سلامتی من به‌صورت امن در فضای ابری ذخیره شود و برای بررسی مربی/پشتیبان قابل مشاهده باشد.
+            </span>
+          </label>
+          <button type="submit" id="regSubmitBtn" class="w-full py-3 rounded-2xl btn-accent font-black text-sm transition active:scale-[0.98]">
+            ساخت حساب و طراحی برنامه شخصی
+          </button>
+        </form>
+
+        <div class="relative flex items-center py-0.5">
+          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+          <span class="shrink mx-3 text-[11px] text-slate-400 font-bold">تست سریع بدون نیاز به اینترنت</span>
+          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="demoLogin()" class="py-2.5 px-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[11px] font-black flex items-center justify-center gap-1.5 transition">
+            <span>⚡</span>
+            <span>ورود آزمایشی آفلاین</span>
+          </button>
+          <button onclick="adminPreviewLogin()" class="py-2.5 px-3 rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-[11px] font-black flex items-center justify-center gap-1.5 transition">
+            <span>🛡️</span>
+            <span>تست پنل مدیریت (ادمین)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== پوسته اصلی اپلیکیشن (#appShell) ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col pb-24 md:pb-10">
+
+    <!-- هدر شیشه‌ای چسبان بالا -->
+    <header class="sticky top-0 z-30 glass-panel bg-white/85 dark:bg-slate-950/85 border-b border-slate-200/80 dark:border-slate-800/80 no-print">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl btn-accent flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-xs sm:text-sm font-black truncate">تندرست هوشمند</h1>
+            <p id="headerUserSubtitle" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate">خوش آمدی...</p>
+          </div>
+        </div>
+
+        <!-- دکمه‌های سریع هدر -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- نشانگر زنده وضعیت اتصال و همگام‌سازی ابری -->
+          <button id="syncStatusBtn" onclick="syncToCloud(true)" title="وضعیت همگام‌سازی ابری (کلیک برای همگام‌سازی فوری)" class="flex items-center gap-1 px-2 sm:px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-[10px] sm:text-[11px] font-extrabold transition">
+            <span id="syncStatusIcon">📴</span>
+            <span id="syncStatusText" class="hidden lg:inline">آفلاین</span>
+          </button>
+
+          <button onclick="openWeightCheckinModal()" title="ثبت وزن جدید در هر زمان و تحلیل کارشناسی" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl btn-accent text-xs font-black transition active:scale-95">
+            <span>⚖️</span>
+            <span class="hidden sm:inline">ثبت وزن</span>
+          </button>
+
+          <div class="relative">
+            <button onclick="toggleThemePopover()" title="تغییر تم رنگی و حالت شب/روز" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold transition">
+              <span>🎨</span>
+              <span class="hidden md:inline">تم</span>
+            </button>
+            <div id="themePopover" class="hidden absolute left-0 mt-2 w-52 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-3 z-50">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span>حالت نمایش</span>
+                <button onclick="toggleDarkMode()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-black">
+                  <span class="hidden dark:inline">☀️ روشن</span>
+                  <span class="inline dark:hidden">🌙 تاریک</span>
+                </button>
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">پالت رنگی</div>
+                <div class="grid grid-cols-2 gap-1.5 text-[11px] font-extrabold">
+                  <button onclick="setAccentTheme('emerald')" class="flex items-center gap-1.5 p-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span> زمردی
+                  </button>
+                  <button onclick="setAccentTheme('indigo')" class="flex items-center gap-1.5 p-2 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30">
+                    <span class="w-3 h-3 rounded-full bg-indigo-500"></span> نیلی
+                  </button>
+                  <button onclick="setAccentTheme('rose')" class="flex items-center gap-1.5 p-2 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30">
+                    <span class="w-3 h-3 rounded-full bg-rose-500"></span> یاقوتی
+                  </button>
+                  <button onclick="setAccentTheme('cyan')" class="flex items-center gap-1.5 p-2 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30">
+                    <span class="w-3 h-3 rounded-full bg-cyan-500"></span> اقیانوسی
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="openPermissionsModal()" title="مرکز مجوزها و حریم خصوصی" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-xs font-bold transition">
+            <span>🔐</span>
+            <span class="hidden sm:inline">مجوزها</span>
+            <span id="headerPermCount" class="px-1.5 py-0.5 rounded-full bg-indigo-500 text-white text-[10px] font-black">۰/۵</span>
+          </button>
+
+          <button onclick="logoutUser()" title="خروج از حساب کاربری" class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/25 text-xs font-bold transition">
+            🚪
+          </button>
+        </div>
+      </div>
+      <!-- ناوبری دسکتاپ (۵ تب اصلی + تب مدیریت فقط برای ادمین) -->
+      <nav class="hidden md:flex max-w-6xl mx-auto px-5 pb-2.5 gap-2 text-xs font-extrabold">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-4 py-2 rounded-xl transition">📊 داشبورد</button>
+        <button onclick="switchTab('goals')" data-tab="goals" class="nav-btn px-4 py-2 rounded-xl transition">🎯 اهداف و برنامه</button>
+        <button onclick="switchTab('nutrition')" data-tab="nutrition" class="nav-btn px-4 py-2 rounded-xl transition">🍽️ تغذیه</button>
+        <button onclick="switchTab('workout')" data-tab="workout" class="nav-btn px-4 py-2 rounded-xl transition">🏋️ تمرین</button>
+        <button onclick="switchTab('tests')" data-tab="tests" class="nav-btn px-4 py-2 rounded-xl transition">🩺 آزمون‌ها و عادات</button>
+        <button id="desktopAdminNavBtn" onclick="switchTab('admin')" data-tab="admin" class="hidden nav-btn px-4 py-2 rounded-xl transition">🛡️ مدیریت</button>
+      </nav>
+    </header>
+
+    <!-- محتوای اصلی -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
+
+      <!-- ==================== تب ۱: داشبورد و پایش وزن ==================== -->
+      <section id="tab-dashboard" class="tab-pane space-y-5">
+        <!-- کارت خوش‌آمدگویی و کنترل روز فعلی (کاملاً متناسب با programDays) -->
+        <div class="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="dashGoalBadge" class="px-2.5 py-1 rounded-full bg-accent-soft text-accent text-[11px] font-black">💪 افزایش وزن پاک</span>
+                <span id="dashScienceBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-black">🟢 علمی و ایمن</span>
+              </div>
+              <h2 id="dashWelcomeTitle" class="text-lg sm:text-2xl font-black">سلام!</h2>
+              <p id="dashSubtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">در حال بارگذاری وضعیت برنامه...</p>
+            </div>
+
+            <!-- کنترلگر روز فعلی (از ۱ تا programDays) -->
+            <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/80 p-1.5 rounded-2xl self-start sm:self-center no-print">
+              <button onclick="changeDay(-1)" class="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-black text-sm hover:border-accent transition">◀</button>
+              <div class="px-2.5 text-center">
+                <div id="dashDayLabel" class="text-xs font-black">روز ۱ از ۹۰</div>
+                <div class="text-[10px] text-slate-400">تغییر روز</div>
+              </div>
+              <button onclick="changeDay(1)" class="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-black text-sm hover:border-accent transition">▶</button>
+            </div>
+          </div>
+
+          <!-- ۳ حلقه پیشرفت SVG -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mt-5">
+            <!-- حلقه کالری -->
+            <div class="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center text-center">
+              <div class="relative w-16 h-16 sm:w-20 sm:h-20">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="7" class="text-slate-200 dark:text-slate-800" />
+                  <circle id="ringCalories" cx="40" cy="40" r="32" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" class="transition-all duration-700" />
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span id="ringCaloriesPct" class="text-xs sm:text-sm font-black">۰٪</span>
+                </div>
+              </div>
+              <div class="mt-2 text-[11px] sm:text-xs font-black">کالری امروز</div>
+              <div id="ringCaloriesSub" class="text-[10px] text-slate-500 dark:text-slate-400">۰ / ۲۵۰۰</div>
+            </div>
+
+            <!-- حلقه آب -->
+            <div class="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center text-center">
+              <div class="relative w-16 h-16 sm:w-20 sm:h-20">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="7" class="text-slate-200 dark:text-slate-800" />
+                  <circle id="ringWater" cx="40" cy="40" r="32" fill="none" stroke="#0ea5e9" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" class="transition-all duration-700" />
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span id="ringWaterVal" class="text-xs sm:text-sm font-black text-sky-500">۰/۸</span>
+                </div>
+              </div>
+              <div class="mt-2 text-[11px] sm:text-xs font-black">آب روزانه</div>
+              <div class="flex items-center gap-1.5 mt-1 no-print">
+                <button onclick="updateWater(-1)" class="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-black">-</button>
+                <button onclick="updateWater(1)" class="w-6 h-6 rounded-lg bg-sky-500 text-white text-xs font-black">+</button>
+              </div>
+            </div>
+
+            <!-- حلقه پیشرفت دوره انتخابی کاربر -->
+            <div class="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center text-center">
+              <div class="relative w-16 h-16 sm:w-20 sm:h-20">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="7" class="text-slate-200 dark:text-slate-800" />
+                  <circle id="ringJourney" cx="40" cy="40" r="32" fill="none" stroke="#8b5cf6" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" class="transition-all duration-700" />
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span id="ringJourneyPct" class="text-xs sm:text-sm font-black text-violet-500">۱٪</span>
+                </div>
+              </div>
+              <div id="ringJourneyTitle" class="mt-2 text-[11px] sm:text-xs font-black">پیشرفت دوره</div>
+              <div id="ringJourneySub" class="text-[10px] text-slate-500 dark:text-slate-400">روز ۱ از ۹۰</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- نمودار وزن و تاریخچه + خلاصه هوشمند و مربی AI -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-black">📈 نمودار پیشرفت وزن و خط هدف ایده‌آل</h3>
+                <p id="weightChartSub" class="text-[11px] text-slate-500 dark:text-slate-400">مقایسه وزن واقعی با مسیر هدف در بازه انتخابی شما</p>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <input type="number" step="0.1" id="newWeightInput" placeholder="وزن جدید" class="w-24 sm:w-28 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+                <button onclick="quickWeightCheckinFromDash()" class="px-3 py-2 rounded-xl btn-accent font-extrabold text-xs transition whitespace-nowrap">⚖️ ثبت و تحلیل</button>
+              </div>
+            </div>
+
+            <div id="weightChartContainer" class="w-full overflow-x-auto bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-3 border border-slate-200 dark:border-slate-800"></div>
+            <div id="weightAnalysisBox" class="p-3.5 rounded-2xl text-xs font-semibold leading-relaxed border"></div>
+
+            <!-- جدول تاریخچه کامل وزن‌کشی‌ها -->
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-black text-slate-700 dark:text-slate-200">🕒 تاریخچه دقیق وزن‌کشی‌ها (با ساعت و برچسب نوسان)</h4>
+                <button onclick="openWeightCheckinModal()" class="text-[11px] font-extrabold text-accent hover:underline no-print">+ ثبت وزن جدید</button>
+              </div>
+              <div id="weightHistoryTableWrap" class="max-h-52 overflow-y-auto overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- ستون کناری: میانبر اهداف + چت مربی هوشمند -->
+          <div class="space-y-4">
+            <!-- کارت میانبر تنظیمات برنامه -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-black">🎯 خلاصه برنامه شخصی شما</h3>
+                <button onclick="switchTab('goals')" class="text-[11px] font-extrabold text-accent hover:underline">ویرایش ◀</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+                  <div class="text-[10px] text-slate-500">وزن فعلی / هدف</div>
+                  <div id="statWeightsPair" class="font-black text-sm mt-0.5">۷۶ ← ۸۲ ک‌گ</div>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+                  <div class="text-[10px] text-slate-500">مدت انتخابی شما</div>
+                  <div id="statProgramDays" class="font-black text-sm text-accent mt-0.5">۹۰ روز</div>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+                  <div class="text-[10px] text-slate-500">کالری هدف روزانه</div>
+                  <div id="statAdaptiveKcal" class="font-black text-sm mt-0.5">۲۷۵۰</div>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+                  <div class="text-[10px] text-slate-500">پروتئین روزانه</div>
+                  <div id="statProteinGoal" class="font-black text-sm text-indigo-500 mt-0.5">۱۵۲ گرم</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- دستیار هوشمند (چت‌بات محلی) -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col h-[380px]">
+              <div class="flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-xl btn-accent flex items-center justify-center text-sm">🤖</div>
+                  <div>
+                    <div class="text-xs font-black">مربی هوشمند شخصی</div>
+                    <div class="text-[10px] text-slate-500">پاسخ بر اساس بدن و آزمون‌های شما</div>
+                  </div>
+                </div>
+                <button id="voiceToggleBtn" onclick="toggleVoiceReadout()" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-bold border border-slate-200 dark:border-slate-700">
+                  🔊 خاموش
+                </button>
+              </div>
+
+              <div id="aiChatMessages" class="flex-1 overflow-y-auto py-3 space-y-2.5 text-xs"></div>
+
+              <div class="flex flex-wrap gap-1 pb-2">
+                <button onclick="sendQuickAI('آیا برنامه فعلی من علمیه؟')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-accent-soft text-[10px] font-bold transition">برنامه‌ام علمیه؟</button>
+                <button onclick="sendQuickAI('چرا وزنم استاپ کرده؟')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-accent-soft text-[10px] font-bold transition">توقف وزن</button>
+                <button onclick="sendQuickAI('توصیه‌های پزشکی من چیه؟')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-accent-soft text-[10px] font-bold transition">پروفایل پزشکی</button>
+              </div>
+
+              <form onsubmit="handleAIChatSubmit(event)" class="flex items-center gap-1.5">
+                <input type="text" id="aiChatInput" placeholder="سوال خود را بپرسید..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:border-accent" />
+                <button type="submit" class="px-3.5 py-2 rounded-xl btn-accent text-xs font-black transition">ارسال</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== تب ۲: 🎯 اهداف و طراحی برنامه هوشمند ==================== -->
+      <section id="tab-goals" class="tab-pane hidden space-y-5">
+        <!-- کارت هویت، مشخصات بدنی و سنجش زنده BMI -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm sm:text-base font-black">👤 مشخصات فردی و بدنی شما</h2>
+              <span class="text-[11px] text-slate-500">مبنای محاسبه علمی متابولیسم</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="font-bold block mb-1 text-slate-600 dark:text-slate-300">نام</label>
+                <input type="text" id="goalFirstName" oninput="syncIdentityInputs()" placeholder="مثلاً علی" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-bold focus:outline-none focus:border-accent" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1 text-slate-600 dark:text-slate-300">نام خانوادگی</label>
+                <input type="text" id="goalLastName" oninput="syncIdentityInputs()" placeholder="مثلاً رضایی" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-bold focus:outline-none focus:border-accent" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div>
+                <label class="font-bold block mb-1">جنسیت</label>
+                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+                  <button type="button" id="genderMaleBtn" onclick="setGoalGender('male')" class="py-1.5 rounded-lg font-extrabold text-[11px] transition">آقا</button>
+                  <button type="button" id="genderFemaleBtn" onclick="setGoalGender('female')" class="py-1.5 rounded-lg font-extrabold text-[11px] transition">خانم</button>
+                </div>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">سن (سال)</label>
+                <input type="number" id="goalAgeInput" min="14" max="85" oninput="syncBodyMetrics()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-black" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">قد (س‌م)</label>
+                <input type="number" id="goalHeightInput" min="130" max="220" oninput="syncBodyMetrics()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-black" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">وزن فعلی (ک‌گ)</label>
+                <input type="number" step="0.1" id="goalWeightInput" min="35" max="220" oninput="syncBodyMetrics()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-black" />
+              </div>
+            </div>
+          </div>
+
+          <!-- سنجش زنده BMI، محدوده وزن سالم، BMR و TDEE -->
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-sm">📊 سنجش زنده BMI و متابولیسم</span>
+              <span id="bmiStatusBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 font-black text-[11px]">نرمال</span>
+            </div>
+
+            <!-- نوار رنگی موقعیت BMI -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between font-black">
+                <span>شاخص توده بدنی (BMI): <strong id="bmiValueText" class="text-accent text-sm">۲۴.۵</strong></span>
+                <span id="healthyWeightRangeText" class="text-[11px] text-slate-500">وزن سالم: ۵۷ تا ۷۷ ک‌گ</span>
+              </div>
+              <div class="relative h-3 rounded-full overflow-hidden flex">
+                <div class="w-[22%] bg-sky-400" title="کمبود وزن"></div>
+                <div class="w-[33%] bg-emerald-500" title="نرمال"></div>
+                <div class="w-[22%] bg-amber-400" title="اضافه‌وزن"></div>
+                <div class="w-[23%] bg-rose-500" title="چاقی"></div>
+                <div id="bmiPointer" class="absolute top-0 bottom-0 w-1.5 bg-white border border-slate-900 rounded-full shadow transition-all duration-500" style="right: 45%"></div>
+              </div>
+              <div class="flex justify-between text-[9px] text-slate-400 font-bold">
+                <span>۱۵</span>
+                <span>۱۸.۵</span>
+                <span>۲۵</span>
+                <span>۳۰</span>
+                <span>۴۰+</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+                <div class="text-[10px] text-slate-500">سوخت‌وساز پایه (BMR)</div>
+                <div id="bmrValueText" class="font-black text-sm mt-0.5">۱۷۵۰ کالری</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+                <div class="text-[10px] text-slate-500">کالری نگهداری (TDEE)</div>
+                <div id="tdeeValueText" class="font-black text-sm text-indigo-500 mt-0.5">۲۵۵۰ کالری</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ۱. انتخاب نوع هدف (۵ کارت تک‌لمسی) -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="text-xs font-black text-accent">۱. نوع تغییر و هدف اصلی شما چیست؟</div>
+          <div id="goalTypeCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs"></div>
+        </div>
+
+        <!-- ۲. پیشنهاد چند برنامه هوشمند توسط سیستم (Smart Plan Recommendations) -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black text-accent">۲. 🌟 برنامه‌های پیشنهادی هوشمند (بر اساس BMI، آزمون‌ها و عادات شما)</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">روی هر کارت کلیک کنید تا مدت روز و وزن هدف به‌صورت خودکار تنظیم شود؛ یا پایین‌تر دستی تغییر دهید.</p>
+            </div>
+            <button onclick="switchTab('tests')" class="text-[11px] font-extrabold text-indigo-500 hover:underline self-start">تکمیل آزمون‌ها برای دقت بیشتر ◀</button>
+          </div>
+          <div id="smartPlanCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+        </div>
+
+        <!-- ۳. کنترل کامل دست کاربر + موتور تحلیل علمی و مزایا و معایب + نقشه زنده -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- ستون راست (۷ ستون): کنترل آزادانه روز و وزن + موتور تحلیل علمی و مزایا/معایب -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- کنترلگرهای آزادانه وزن هدف و مدت برنامه (۱۴ تا ۳۶۵ روز) -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-black text-sm text-accent">۳. تنظیم آزادانه مدت دوره و وزن هدف (اختیار کامل با شما)</span>
+                <span id="goalDeltaPill" class="px-3 py-1 rounded-full bg-accent-soft text-accent font-black">+۶ ک‌گ در ۹۰ روز</span>
+              </div>
+
+              <!-- وزن هدف -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="font-bold">وزن هدف شما (کیلوگرم):</label>
+                  <div class="flex items-center gap-1.5">
+                    <input type="number" step="0.5" id="targetWeightNum" min="35" max="200" oninput="syncTargetWeightFromNum()" class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-black text-center" />
+                    <span class="text-slate-400 font-bold">ک‌گ</span>
+                  </div>
+                </div>
+                <input type="range" id="targetWeightSlider" min="40" max="160" step="0.5" oninput="syncTargetWeightFromSlider()" class="w-full accent-emerald-500 h-2 rounded-lg cursor-pointer" />
+              </div>
+
+              <!-- مدت برنامه (۱۴ تا ۳۶۵ روز) -->
+              <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="font-bold">مدت برنامه دلخواه شما (۱۴ تا ۳۶۵ روز):</label>
+                  <div class="flex items-center gap-1.5">
+                    <input type="number" id="programDaysNum" min="14" max="365" oninput="syncProgramDaysFromNum()" class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-black text-center" />
+                    <span class="text-slate-400 font-bold">روز</span>
+                  </div>
+                </div>
+                <input type="range" id="programDaysSlider" min="14" max="365" step="1" oninput="syncProgramDaysFromSlider()" class="w-full accent-emerald-500 h-2 rounded-lg cursor-pointer" />
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  <button type="button" onclick="setQuickDays(30)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-accent-soft text-[10px] font-bold">۳۰ روز</button>
+                  <button type="button" onclick="setQuickDays(45)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-accent-soft text-[10px] font-bold">۴۵ روز</button>
+                  <button type="button" onclick="setQuickDays(90)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-accent-soft text-[10px] font-bold">۹۰ روز</button>
+                  <button type="button" onclick="setQuickDays(120)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-accent-soft text-[10px] font-bold">۱۲۰ روز</button>
+                  <button type="button" onclick="setQuickDays(180)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-accent-soft text-[10px] font-bold">۱۸۰ روز</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- موتور تحلیل علمی، تطابق با علم و مزایا و معایب -->
+            <div id="scientificRealityCard" class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border-2 border-emerald-500/40 space-y-4 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-black">🔬 تحلیل علمی، مزایا و معایب انتخاب فعلی شما</h3>
+                  <p id="sciSummaryLine" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">...</p>
+                </div>
+                <span id="sciStatusPill" class="px-3 py-1 rounded-full font-black text-[11px]">🟢 کاملاً علمی و ایمن</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1.5">
+                  <div class="font-black text-emerald-600 dark:text-emerald-400">✅ مزایای انتخاب فعلی شما:</div>
+                  <ul id="sciProsList" class="list-disc list-inside space-y-1 text-slate-700 dark:text-slate-200 leading-relaxed"></ul>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 space-y-1.5">
+                  <div class="font-black text-rose-600 dark:text-rose-400">⚠️ معایب و ریسک‌های انتخاب فعلی:</div>
+                  <ul id="sciConsList" class="list-disc list-inside space-y-1 text-slate-700 dark:text-slate-200 leading-relaxed"></ul>
+                </div>
+              </div>
+
+              <!-- دو دکمه شفاف برای اختیار کامل کاربر -->
+              <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button id="sciAutoFixBtn" onclick="applyScientificRecommendedDays()" class="flex-1 py-3 px-4 rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 border border-indigo-500/35 font-black text-xs transition">
+                  🔧 تنظیم خودکار به بازه علمی پیشنهادی
+                </button>
+                <button id="sciKeepCustomBtn" onclick="applyGoalsToWholeApp()" class="flex-1 py-3 px-4 rounded-2xl btn-accent font-black text-xs transition active:scale-[0.98]">
+                  ✨ حفظ انتخاب خودم و ساخت برنامه شخصی‌سازی‌شده
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ستون چپ (۵ ستون): نقشه زنده برنامه + ایستگاه‌های میانی + مینی‌اهداف -->
+          <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-accent/40 shadow-md space-y-4 text-xs">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-black text-accent">🧬 نقشه زنده برنامه شما</div>
+                  <div id="bpUserFullName" class="text-sm font-black mt-0.5">...</div>
+                </div>
+                <span id="bpDurationBadge" class="px-3 py-1 rounded-full bg-accent-soft text-accent font-black">۹۰ روز</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+                  <div class="text-[10px] text-slate-500">کالری هدف روزانه</div>
+                  <div id="bpCalories" class="text-base font-black text-accent mt-0.5">۲۷۵۰ کالری</div>
+                  <div id="bpDeltaKcal" class="text-[10px] text-slate-400">+۳۰۰ کالری روزانه</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+                  <div class="text-[10px] text-slate-500">سهمیه آب و تمرین</div>
+                  <div id="bpWaterWorkouts" class="text-xs font-black mt-1 text-sky-500">💧 ۹ لیوان • 🏋️ ۴ روز</div>
+                  <div id="bpWeeklyRate" class="text-[10px] text-slate-400 mt-0.5">نرخ: ۰.۴۵ ک‌گ/هفته</div>
+                </div>
+              </div>
+
+              <!-- ماکروها -->
+              <div class="space-y-2">
+                <div class="w-full h-3 rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-800">
+                  <div id="bpBarProtein" class="bg-emerald-500 h-full transition-all duration-500" style="width: 30%"></div>
+                  <div id="bpBarCarbs" class="bg-indigo-500 h-full transition-all duration-500" style="width: 45%"></div>
+                  <div id="bpBarFat" class="bg-amber-500 h-full transition-all duration-500" style="width: 25%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                    <div class="text-[10px] text-emerald-500 font-bold">پروتئین</div>
+                    <div id="bpProteinG" class="font-black">۱۵۰ گرم</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
+                    <div class="text-[10px] text-indigo-500 font-bold">کربوهیدرات</div>
+                    <div id="bpCarbsG" class="font-black">۳۰۰ گرم</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                    <div class="text-[10px] text-amber-500 font-bold">چربی سالم</div>
+                    <div id="bpFatG" class="font-black">۷۰ گرم</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ایستگاه‌های میانی مدال‌دار (۲۵٪، ۵۰٪، ۷۵٪، ۱۰۰٪ روزهای انتخابی) -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <h3 class="font-black">🏅 ایستگاه‌های میانی مسیر شما</h3>
+                <span id="milestonesOverallPct" class="font-black text-accent">۰٪</span>
+              </div>
+              <div id="milestonesList" class="space-y-2"></div>
+            </div>
+
+            <!-- مینی‌اهداف هفتگی -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
+              <div class="flex items-center justify-between">
+                <h3 class="font-black">✅ چک‌لیست مینی‌اهداف هفته</h3>
+                <span id="weeklyMiniPct" class="px-2 py-0.5 rounded-full bg-accent-soft text-accent font-black">۰٪</span>
+              </div>
+              <div id="weeklyMiniGoalsList" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== تب ۳: 🍽️ تغذیه شخصی‌سازی‌شده ==================== -->
+      <section id="tab-nutrition" class="tab-pane hidden space-y-5">
+        <div id="nutritionMedicalBanner" class="hidden p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs space-y-2">
+          <div class="font-black text-rose-500">🩺 فیلتر ایمنی پزشکی فعال است (بر اساس آزمون سلامت شما)</div>
+          <div id="nutritionMedicalBadgesList" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="carbCutBanner" class="hidden p-4 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-300 text-xs font-bold">
+          ⚡ تعدیل هوشمند فعال: میان‌وعده +۲۵۰ کالری به برنامه امروز اضافه شد.
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-black">🍽️ برنامه تغذیه اختصاصی شما</h2>
+              <p id="nutritionPlanMeta" class="text-[11px] text-slate-500 dark:text-slate-400">متناسب با کالری هدف، سبک تغذیه و تعداد وعده انتخابی</p>
+            </div>
+            <span id="nutritionTotalSummary" class="px-3 py-1 rounded-full bg-accent-soft text-accent text-xs font-black self-start">۰ کالری ثبت‌شده</span>
+          </div>
+
+          <div id="nutritionStyleButtons" class="flex flex-wrap gap-2 text-xs font-extrabold"></div>
+        </div>
+
+        <div id="mealsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+          <h3 class="text-sm font-black">🛒 لیست خرید هوشمند هفته</h3>
+          <div id="shoppingListContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- ==================== تب ۴: 🏋️ تمرین شخصی‌سازی‌شده ==================== -->
+      <section id="tab-workout" class="tab-pane hidden space-y-5">
+        <div id="workoutInjuryBanner" class="hidden p-4 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-xs space-y-1">
+          <div class="font-black text-amber-500">🛡️ فیلتر ایمنی مفاصل فعال است</div>
+          <p id="workoutInjuryText" class="text-slate-600 dark:text-slate-300"></p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 id="workoutPlanTitle" class="text-sm sm:text-base font-black">🏋️ برنامه تمرینی شخصی شما</h2>
+              <p id="workoutPlanSub" class="text-[11px] text-slate-500 dark:text-slate-400">تنظیم‌شده بر اساس مکان تمرین، هدف و محدودیت‌های بدنی</p>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl text-xs font-black self-start">
+              <span id="restTimerDisplay" class="px-2.5 text-accent font-mono text-sm">00:00</span>
+              <button onclick="startRestTimer(60)" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-accent">۶۰ ث</button>
+              <button onclick="startRestTimer(90)" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-accent">۹۰ ث</button>
+              <button onclick="stopRestTimer()" class="px-2 py-1 rounded-xl text-rose-500">⏹</button>
+            </div>
+          </div>
+
+          <div id="workoutList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== تب ۵: 🩺 آزمون‌ها، عادات و ترجیحات ==================== -->
+      <section id="tab-tests" class="tab-pane hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-black">🩺 آزمون‌ها، عادات و ترجیحات شخصی</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">این بخش مغز متفکر شخصی‌سازی کل برنامه (پیشنهادهای اهداف، تغذیه و تمرین) است.</p>
+            </div>
+            <button onclick="saveAllTestsAndRebuild()" class="px-4 py-2.5 rounded-2xl btn-accent font-black text-xs transition active:scale-95 shrink-0 self-start">
+              💾 ذخیره آزمون‌ها و بازسازی هوشمند برنامه
+            </button>
+          </div>
+
+          <!-- بخش ۱: عادات و ترجیحات شخصی -->
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
+            <h3 class="font-black text-sm text-accent">۱. ⚙️ عادات و ترجیحات شخصی</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div>
+                <label class="font-bold block mb-1">محل تمرین:</label>
+                <select id="prefLocation" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="gym">باشگاه بدنسازی</option>
+                  <option value="home_dumbbell">خانه با دمبل</option>
+                  <option value="home_bodyweight">خانه بدون وسیله</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">تعداد روز تمرین در هفته:</label>
+                <select id="prefWorkoutDays" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="2">۲ روز در هفته</option>
+                  <option value="3">۳ روز در هفته</option>
+                  <option value="4" selected>۴ روز در هفته</option>
+                  <option value="5">۵ روز در هفته</option>
+                  <option value="6">۶ روز در هفته</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">تعداد وعده غذایی در روز:</label>
+                <select id="prefMealCount" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="3">۳ وعده اصلی</option>
+                  <option value="4" selected>۴ وعده (۳ اصلی + ۱ میان‌وعده)</option>
+                  <option value="5">۵ وعده (۳ اصلی + ۲ میان‌وعده)</option>
+                  <option value="6">۶ وعده (پرتکرار)</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">سبک و بودجه تغذیه:</label>
+                <select id="prefDietStyle" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="economic">💰 اقتصادی</option>
+                  <option value="balanced" selected>⚖️ متعادل</option>
+                  <option value="high_protein">💪 پرپروتئین</option>
+                  <option value="vegetarian">🥗 گیاهی</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">سطح تجربه ورزشی:</label>
+                <select id="prefExperience" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="beginner">مبتدی</option>
+                  <option value="intermediate" selected>متوسط</option>
+                  <option value="advanced">پیشرفته</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">سطح فعالیت روزانه (خارج از تمرین):</label>
+                <select id="prefActivity" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="sedentary">کم‌تحرک (پشت‌میزنشین)</option>
+                  <option value="light">سبک (پیاده‌روی روزمره)</option>
+                  <option value="moderate" selected>متوسط (فعال)</option>
+                  <option value="active">پرتحرک (کار فیزیکی/ورزش بالا)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- بخش ۲: بررسی آسیب‌ها و محدودیت‌های مفصلی -->
+          <div class="p-4 rounded-2xl bg-amber-500/5 dark:bg-amber-950/20 border border-amber-500/30 space-y-3 text-xs">
+            <h3 class="font-black text-sm text-amber-500">۲. 🦴 بررسی آسیب‌ها و محدودیت‌های مفصلی (ایمن‌سازی خودکار تمرین)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer font-bold">
+                <input type="checkbox" id="injKnee" class="w-4 h-4 accent-amber-500" /> آسیب / درد زانو
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer font-bold">
+                <input type="checkbox" id="injBack" class="w-4 h-4 accent-amber-500" /> گودی / درد کمر
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer font-bold">
+                <input type="checkbox" id="injShoulder" class="w-4 h-4 accent-amber-500" /> آسیب / درد شانه
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer font-bold">
+                <input type="checkbox" id="injWrist" class="w-4 h-4 accent-amber-500" /> حساسیت مچ دست
+              </label>
+            </div>
+          </div>
+
+          <!-- بخش ۳: کالیبراسیون ردیاب خواب + ثبت خواب دیشب -->
+          <div class="p-4 rounded-2xl bg-indigo-500/5 dark:bg-indigo-950/30 border border-indigo-500/30 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-black text-sm text-indigo-500">۳. 🌙 کالیبراسیون خواب و نمره ریکاوری</h3>
+              <span id="sleepRecoveryBadge" class="px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-500 font-black">خواب مفید: ۷.۵ ساعت • ریکاوری: عالی</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="font-bold block mb-1">زمان به خواب رفتن:</label>
+                <select id="testSleepLatency" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="10">سریع (۱۰ دقیقه)</option>
+                  <option value="20" selected>معمولی (۲۰ دقیقه)</option>
+                  <option value="30">کمی طول می‌کشد (۳۰ دقیقه)</option>
+                  <option value="45">دیر (۴۵ دقیقه+)</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">عادت گوشی در تخت:</label>
+                <select id="testPhoneInBed" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="none">بیرون از تخت</option>
+                  <option value="short" selected>کوتاه</option>
+                  <option value="heavy">زیاد تا لحظه خواب</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">بیداری نیمه‌شب:</label>
+                <select id="testNocturnalCheck" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="rare">به‌ندرت</option>
+                  <option value="sometimes" selected>گاهی</option>
+                  <option value="often">زیاد</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-indigo-500/20 items-end">
+              <div>
+                <label class="font-bold block mb-1">ساعت خواب دیشب:</label>
+                <input type="time" id="sleepBedTime" value="23:30" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold" />
+              </div>
+              <div>
+                <label class="font-bold block mb-1">ساعت بیداری امروز:</label>
+                <input type="time" id="sleepWakeTime" value="07:00" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold" />
+              </div>
+              <button onclick="saveSleepLog()" class="py-2.5 px-4 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-black transition">💾 ثبت خواب دیشب</button>
+            </div>
+          </div>
+
+          <!-- بخش ۴: آزمون جامع شرایط پزشکی، متابولیک و عوامل مؤثر بر وزن -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-rose-500/5 dark:bg-rose-950/20 border border-rose-500/30 space-y-4 text-xs">
+            <div>
+              <h3 class="font-black text-sm text-rose-500">۴. 🩺 آزمون جامع شرایط پزشکی، متابولیک و عوامل مؤثر بر وزن</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                سلب مسئولیت پزشکی: این بخش صرفاً برای تنظیم ایمن‌تر تغذیه، تمرین و تحلیل نوسان وزن است و جایگزین تشخیص یا تجویز پزشک متخصص نیست.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div>
+                <label class="font-bold block mb-1">وضعیت تیروئید:</label>
+                <select id="medThyroid" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="healthy">سالم</option>
+                  <option value="hypo">کم‌کاری تیروئید</option>
+                  <option value="hyper">پرکاری تیروئید</option>
+                  <option value="unknown">نامشخص (خستگی/تغییر وزن غیرعادی)</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">کم‌خونی و کمبودهای خونی:</label>
+                <select id="medAnemia" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="none">ندارد</option>
+                  <option value="iron">کم‌خونی فقر آهن</option>
+                  <option value="vit_d_b12">کمبود ویتامین D یا B12</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">قند خون و دیابت:</label>
+                <select id="medDiabetes" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="healthy">سالم</option>
+                  <option value="prediabetes">پیش‌دیابت / مقاومت به انسولین</option>
+                  <option value="diabetes">دیابت نوع ۱ یا ۲</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">وضعیت گوارش و جذب:</label>
+                <select id="medDigestion" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="healthy">سالم</option>
+                  <option value="reflux">رفلاکس یا معده حساس</option>
+                  <option value="ibs">سندرم روده تحریک‌پذیر (IBS)</option>
+                  <option value="lactose">عدم تحمل لاکتوز</option>
+                  <option value="malabsorption">سوءجذب / بی‌اشتهایی شدید</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">کبد، چربی و فشار خون:</label>
+                <select id="medLiverBp" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="healthy">سالم</option>
+                  <option value="fatty_liver">کبد چرب</option>
+                  <option value="high_bp">فشار خون بالا</option>
+                  <option value="high_chol">کلسترول / چربی خون بالا</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold block mb-1">هورمون‌ها و داروهای مؤثر بر وزن:</label>
+                <select id="medHormones" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <option value="none">ندارد</option>
+                  <option value="pcos">PCOS (تخمدان پلی‌کیستیک)</option>
+                  <option value="meds">داروهای کورتونی یا اعصاب</option>
+                  <option value="cortisol">استرس و کورتیزول مزمن</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="medicalRecommendationsCard" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-rose-500/25 space-y-2 leading-relaxed"></div>
+          </div>
+
+          <button onclick="saveAllTestsAndRebuild()" class="w-full py-3 rounded-2xl btn-accent font-black text-sm transition active:scale-[0.98]">
+            💾 ذخیره آزمون‌ها و بازسازی هوشمند برنامه
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== تب ۶: 🛡️ پنل مدیریت کاربران (فقط ادمین) ==================== -->
+      <section id="tab-admin" class="tab-pane hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 border border-indigo-500/35 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base sm:text-lg font-black text-indigo-500">🛡️ پنل مدیریت کاربران تندرست هوشمند</h2>
+                <span id="adminModeBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 text-[10px] font-black">حالت پیش‌نمایش</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مشاهده، جستجو، بررسی پرونده پزشکی و خروجی اکسل کاربران همگام‌سازی‌شده</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="loadAdminUsers(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition">
+                🔄 بروزرسانی لیست
+              </button>
+              <button onclick="exportAdminCSV()" class="px-3.5 py-2 rounded-xl btn-accent text-xs font-black transition">
+                📥 خروجی Excel (CSV فارسی)
+              </button>
+            </div>
+          </div>
+
+          <!-- کارت‌های آمار کلی -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] text-slate-500">تعداد کل کاربران</div>
+              <div id="adminStatTotal" class="text-xl font-black text-accent mt-1">۰</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] text-slate-500">دارای هشدار پزشکی</div>
+              <div id="adminStatMedical" class="text-xl font-black text-rose-500 mt-1">۰</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] text-slate-500">میانگین طول دوره</div>
+              <div id="adminStatAvgDays" class="text-xl font-black text-indigo-500 mt-1">۰ روز</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] text-slate-500">آخرین همگام‌سازی</div>
+              <div id="adminStatLastSync" class="text-xs font-black mt-2">هم‌اکنون</div>
+            </div>
+          </div>
+
+          <!-- جستجو و فیلتر هدف -->
+          <div class="flex flex-col sm:flex-row gap-2.5 text-xs">
+            <input type="text" id="adminSearchInput" oninput="renderAdminUsersList()" placeholder="🔍 جستجو بر اساس نام، نام خانوادگی یا ایمیل..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-semibold focus:outline-none focus:border-accent" />
+            <select id="adminGoalFilter" onchange="renderAdminUsersList()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 font-bold">
+              <option value="all">همه اهداف</option>
+              <option value="lean_bulk">عضله‌سازی پاک</option>
+              <option value="bulk">افزایش وزن سریع‌تر</option>
+              <option value="fat_loss">کاهش چربی اصولی</option>
+              <option value="recomp">بازترکیب بدن</option>
+              <option value="maintain">تثبیت و سلامت</option>
+            </select>
+          </div>
+
+          <!-- لیست واکنش‌گرا کاربران (جدول دسکتاپ + کارت موبایل) -->
+          <div id="adminUsersContainer" class="space-y-2.5"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ناوبری ثابت پایین صفحه برای موبایل (۵ تب اصلی + تب مدیریت برای ادمین) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass-panel bg-white/90 dark:bg-slate-950/90 border-t border-slate-200 dark:border-slate-800 mobile-bottom-nav px-1.5 pt-1.5 no-print">
+      <div id="mobileBottomNavGrid" class="grid grid-cols-5 gap-1 text-[10px] font-extrabold">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mob-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition">
+          <span class="text-base">📊</span>
+          <span>داشبورد</span>
+        </button>
+        <button onclick="switchTab('goals')" data-tab="goals" class="mob-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition">
+          <span class="text-base">🎯</span>
+          <span>اهداف</span>
+        </button>
+        <button onclick="switchTab('nutrition')" data-tab="nutrition" class="mob-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition">
+          <span class="text-base">🍽️</span>
+          <span>تغذیه</span>
+        </button>
+        <button onclick="switchTab('workout')" data-tab="workout" class="mob-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition">
+          <span class="text-base">🏋️</span>
+          <span>تمرین</span>
+        </button>
+        <button onclick="switchTab('tests')" data-tab="tests" class="mob-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition">
+          <span class="text-base">🩺</span>
+          <span>آزمون‌ها</span>
+        </button>
+        <button id="mobileAdminNavBtn" onclick="switchTab('admin')" data-tab="admin" class="hidden mob-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition">
+          <span class="text-base">🛡️</span>
+          <span>مدیریت</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== مودال‌ها ==================== -->
+
+  <!-- مودال ثبت وزن در هر زمان + موتور عیب‌یابی کارشناسی ۶ سوالی -->
+  <div id="weightCheckinModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 border-t sm:border border-emerald-500/40 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-accent">⚖️ ثبت وزن جدید (هر زمان) و عیب‌یابی کارشناسی</h3>
+          <p id="wcLastRecordInfo" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">آخرین وزن ثبت‌شده: ...</p>
+        </div>
+        <button onclick="closeModal('weightCheckinModal')" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-rose-500 font-black">✕</button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-stretch sm:items-end gap-3 text-xs">
+        <div class="flex-1">
+          <label class="font-bold block mb-1">وزن فعلی شما روی ترازو (کیلوگرم):</label>
+          <input type="number" step="0.1" id="wcInputWeight" oninput="previewWeightDelta()" placeholder="مثلاً 76.4" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-base font-black" />
+        </div>
+        <div id="wcDeltaPreview" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-center min-w-[150px]">
+          اختلاف: --
+        </div>
+      </div>
+
+      <div id="wcShortTermWarning" class="hidden p-4 rounded-2xl bg-sky-500/10 border border-sky-500/35 text-sky-700 dark:text-sky-200 text-xs leading-relaxed space-y-1">
+        <div class="font-black text-sky-500">💧 نکته علمی مهم درباره نوسان کوتاه‌مدت (کمتر از ۳ روز):</div>
+        <p>تغییر وزن در بازه کمتر از ۳ روز ملاک کاهش عضله یا چربی‌سوزی واقعی نیست؛ آب بدن، گلیکوژن عضلات، نمک و حجم غذای معده به‌راحتی وزن را ۰.۵ تا ۲ کیلوگرم جابه‌جا می‌کنند.</p>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
+        <div class="font-black text-sm text-indigo-500">🔬 پرسشنامه کارشناسی ۶ سوالی</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold block mb-1">۱. شرایط وزن‌کشی:</label>
+            <select id="wcQ1Condition" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="fasted">صبح ناشتا بعد از دستشویی (استاندارد)</option>
+              <option value="midday">وسط روز یا شب بعد از غذا و آب</option>
+              <option value="post_workout">بلافاصله بعد از تمرین</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold block mb-1">۲. مصرف آب در ۲۴ تا ۴۸ ساعت اخیر:</label>
+            <select id="wcQ2Water" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="normal">معمولی و کافی</option>
+              <option value="low">کمتر از معمول (احتمال کم‌آبی)</option>
+              <option value="high_sweat">زیاد + تعریق شدید</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold block mb-1">۳. فعالیت بدنی و تحرک:</label>
+            <select id="wcQ3Activity" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="normal">تمرین عادی</option>
+              <option value="rest">استراحت</option>
+              <option value="heavy">تمرین سنگین یا کار فیزیکی زیاد</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold block mb-1">۴. وضعیت تغذیه و کربوهیدرات:</label>
+            <select id="wcQ4Food" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="on_plan">کامل طبق برنامه</option>
+              <option value="skipped">وعده جا انداختم یا کم خوردم</option>
+              <option value="low_carb">کربوهیدرات کمتر از معمول</option>
+              <option value="salty">غذای پرنمک خوردم (حبس آب)</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold block mb-1">۵. خواب و استرس:</label>
+            <select id="wcQ5Sleep" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="good">خوب و کافی</option>
+              <option value="poor">کم‌خوابی یا استرس بالا</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold block mb-1">۶. وضعیت گوارش:</label>
+            <select id="wcQ6Digestion" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <option value="normal">عادی</option>
+              <option value="constipation">نفخ یا یبوست</option>
+              <option value="diarrhea">اسهال یا مشکل گوارشی</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="submitAnytimeWeightCheckin()" class="w-full py-3 rounded-2xl btn-accent font-black text-sm transition">
+        🧠 ثبت وزن و دریافت گزارش کارشناسی + خوانش صوتی
+      </button>
+
+      <div id="wcExpertReportBox" class="hidden p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/35 space-y-3 text-xs leading-relaxed">
+        <div class="flex items-center justify-between gap-2">
+          <span id="wcReportCause" class="font-black text-sm text-indigo-500">تشخیص علت اصلی: ...</span>
+          <span id="wcReportTag" class="px-2.5 py-0.5 rounded-full bg-indigo-500 text-white font-black text-[10px]">تحلیل کارشناسی</span>
+        </div>
+        <p id="wcReportSummary" class="text-slate-700 dark:text-slate-200 font-semibold"></p>
+        <ul id="wcReportTips" class="list-disc list-inside space-y-1 text-slate-600 dark:text-slate-300"></ul>
+        <div id="wcReportActions" class="flex flex-wrap gap-2 pt-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال مرکز مجوزها و حریم خصوصی -->
+  <div id="permissionsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 border-t sm:border border-indigo-500/40 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-indigo-500">🔐 مرکز مجوزها و حریم خصوصی</h3>
+        <button onclick="closeModal('permissionsModal')" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-rose-500 font-black">✕</button>
+      </div>
+      <div id="permissionsToggleList" class="space-y-2.5 text-xs"></div>
+      <button onclick="closeModal('permissionsModal')" class="w-full py-2.5 rounded-2xl btn-accent font-black text-xs">ذخیره و بستن</button>
+    </div>
+  </div>
+
+  <!-- مودال تنظیم دستی اتصال Supabase -->
+  <div id="supabaseConfigModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 border-t sm:border border-accent/40 shadow-2xl space-y-4 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-accent">⚙️ اتصال سریع به Supabase</h3>
+        <button onclick="closeModal('supabaseConfigModal')" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-rose-500 font-black">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+        اگر هنوز با اسکریپت Colab کلیدها را تزریق نکرده‌اید، می‌توانید همین‌جا مشخصات پروژه Supabase خود را برای تست وارد کنید (در مرورگر شما ذخیره می‌شود).
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="font-bold block mb-1">Supabase Project URL:</label>
+          <input type="url" id="cfgSupabaseUrl" dir="ltr" placeholder="https://xxxx.supabase.co" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-left font-mono text-[11px]" />
+        </div>
+        <div>
+          <label class="font-bold block mb-1">Supabase Anon Key:</label>
+          <input type="text" id="cfgSupabaseKey" dir="ltr" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-left font-mono text-[11px]" />
+        </div>
+        <div>
+          <label class="font-bold block mb-1">ایمیل ادمین (برای نمایش پنل مدیریت):</label>
+          <input type="email" id="cfgAdminEmail" dir="ltr" placeholder="admin@gmail.com" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-left font-mono text-[11px]" />
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="saveManualSupabaseConfig()" class="flex-1 py-2.5 rounded-2xl btn-accent font-black">💾 ذخیره و اتصال</button>
+        <button onclick="clearManualSupabaseConfig()" class="px-3.5 py-2.5 rounded-2xl bg-rose-500/15 text-rose-500 font-black">پاک کردن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال مشاهده پرونده کامل کاربر در پنل مدیریت -->
+  <div id="adminUserDetailModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 border-t sm:border border-indigo-500/40 shadow-2xl space-y-4 text-xs">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="audFullName" class="text-base font-black text-indigo-500">پرونده کاربر</h3>
+          <p id="audEmail" class="text-[11px] text-slate-500" dir="ltr">...</p>
+        </div>
+        <button onclick="closeModal('adminUserDetailModal')" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-rose-500 font-black">✕</button>
+      </div>
+      <div id="audBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- کانتینر اعلان‌های Toast -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // ۰. پیکربندی ابری Supabase (قابل تزریق خودکار توسط اسکریپت Colab)
+    // =========================================================================
+    const SUPABASE_CONFIG = {
+      url: "https://xdocdmlwgdrowbyxaebc.supabase.co",
+      anonKey: "sb_publishable_OJI6NkTz4RFSTbDaymcojA_jJkVJPUM",
+      adminEmail: "hamedrezaeinejad@gmail.com"
+    };
+
+    const MANUAL_CFG_KEY = 'tandorost_supabase_manual_cfg_v1';
+    let supabaseClient = null;
+    let currentAuthUser = null;
+    let isAdminPreviewMode = false;
+    let pendingSync = false;
+    let syncDebounceTimer = null;
+    let adminUsersCache = [];
+
+    function getEffectiveSupabaseConfig() {
+      let manual = {};
+      try { manual = JSON.parse(localStorage.getItem(MANUAL_CFG_KEY) || '{}'); } catch (e) {}
+      const url = (manual.url || SUPABASE_CONFIG.url || '').trim();
+      const anonKey = (manual.anonKey || SUPABASE_CONFIG.anonKey || '').trim();
+      const adminEmail = (manual.adminEmail || SUPABASE_CONFIG.adminEmail || '').trim().toLowerCase();
+      const isConfigured = url.startsWith('http') && !url.includes('__SUPABASE') && anonKey.length > 20 && !anonKey.includes('__SUPABASE');
+      return { url, anonKey, adminEmail, isConfigured };
+    }
+
+    function initSupabaseClient() {
+      const cfg = getEffectiveSupabaseConfig();
+      const statusEl = document.getElementById('authCloudStatusText');
+      if (cfg.isConfigured && window.supabase && typeof window.supabase.createClient === 'function') {
+        try {
+          supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+          if (statusEl) {
+            statusEl.textContent = '☁️ متصل به سرور ابری Supabase (ورود با گوگل و ایمیل فعال)';
+            statusEl.className = 'font-bold text-emerald-600 dark:text-emerald-400';
+          }
+          return true;
+        } catch (e) {
+          supabaseClient = null;
+        }
+      }
+      supabaseClient = null;
+      if (statusEl) {
+        statusEl.textContent = '📴 حالت محلی/آزمایشی (برای اتصال ابری کلیدها را تنظیم کنید)';
+        statusEl.className = 'font-bold text-slate-600 dark:text-slate-300';
+      }
+      return false;
+    }
+
+    function openSupabaseConfigModal() {
+      const cfg = getEffectiveSupabaseConfig();
+      document.getElementById('cfgSupabaseUrl').value = cfg.url.includes('__SUPABASE') ? '' : cfg.url;
+      document.getElementById('cfgSupabaseKey').value = cfg.anonKey.includes('__SUPABASE') ? '' : cfg.anonKey;
+      document.getElementById('cfgAdminEmail').value = cfg.adminEmail.includes('__ADMIN') ? '' : cfg.adminEmail;
+      openModal('supabaseConfigModal');
+    }
+
+    function saveManualSupabaseConfig() {
+      const url = document.getElementById('cfgSupabaseUrl').value.trim();
+      const anonKey = document.getElementById('cfgSupabaseKey').value.trim();
+      const adminEmail = document.getElementById('cfgAdminEmail').value.trim().toLowerCase();
+      if (!url.startsWith('http') || anonKey.length < 20) {
+        showToast('لطفاً URL و Anon Key معتبر Supabase را وارد کنید.', 'warning');
+        return;
+      }
+      localStorage.setItem(MANUAL_CFG_KEY, JSON.stringify({ url, anonKey, adminEmail }));
+      initSupabaseClient();
+      setupAuthListener();
+      closeModal('supabaseConfigModal');
+      showToast('☁️ اتصال به Supabase با موفقیت برقرار شد!', 'success');
+    }
+
+    function clearManualSupabaseConfig() {
+      localStorage.removeItem(MANUAL_CFG_KEY);
+      initSupabaseClient();
+      closeModal('supabaseConfigModal');
+      showToast('تنظیمات دستی پاک شد.', 'info');
+    }
+
+    // =========================================================================
+    // ۱. ابزارهای پایه و مدیریت وضعیت (State)
+    // =========================================================================
+    const STORAGE_KEY = 'tandorost_ai_state_v3';
+    const AUTH_KEY = 'tandorost_ai_users_v3';
+    const SESSION_KEY = 'tandorost_ai_session_v3';
+    const THEME_KEY = 'tandorost_ai_theme_v3';
+
+    function toFaDigits(val) {
+      if (val === null || val === undefined) return '';
+      return String(val).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastContainer');
+      if (!wrap) return;
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-500 text-slate-950',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-2xl shadow-xl text-xs font-extrabold text-center transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+    function getDefaultState(ov = {}) {
+      const startWeight = Number(ov.weight) || 76;
+      const targetWeight = Number(ov.targetWeight) || 82;
+      const firstName = ov.firstName || 'امیرحسین';
+      const lastName = ov.lastName || 'رضایی';
+      return {
+        currentDay: 1,
+        activeTab: 'dashboard',
+        waterGlasses: 4,
+        extraSnackAdded: false,
+        completedMeals: {},
+        swappedMeals: {},
+        checkedShopping: {},
+        completedWorkouts: {},
+        voiceEnabled: false,
+        permissions: {
+          localStorage: true,
+          medicalFilter: true,
+          voiceReport: false,
+          smartReminder: true,
+          sleepCalib: true
+        },
+        profile: {
+          firstName,
+          lastName,
+          email: ov.email || '',
+          username: ov.username || ov.email || 'demo',
+          consentAccepted: ov.consentAccepted !== undefined ? ov.consentAccepted : true,
+          gender: ov.gender || 'male',
+          age: Number(ov.age) || 26,
+    function saveState(skipCloudSync = false) {
+      try {
+        const keyId = currentAuthUser?.id || state.profile.email || state.profile.username || 'demo';
+        localStorage.setItem(`${STORAGE_KEY}_${keyId}`, JSON.stringify(state));
+      } catch (e) {}
+      if (!skipCloudSync) {
+        markPendingSync();
+      }
+    }
+
+    // =========================================================================
+    // ۱.۵. موتور همگام‌سازی هوشمند آفلاین به آنلاین (Offline-First Cloud Sync)
+    // =========================================================================
+    function updateSyncUI(mode) {
+      const icon = document.getElementById('syncStatusIcon');
+      const text = document.getElementById('syncStatusText');
+      if (!icon || !text) return;
+      if (mode === 'synced') {
+        icon.textContent = '☁️';
+        text.textContent = 'همگام‌سازی شد';
+        text.className = 'hidden lg:inline text-emerald-500';
+      } else if (mode === 'syncing') {
+        icon.textContent = '🔄';
+        text.textContent = 'در حال ارسال...';
+        text.className = 'hidden lg:inline text-indigo-500';
+      } else {
+        icon.textContent = '📴';
+        text.textContent = pendingSync ? 'آفلاین (در صف ارسال)' : 'حالت محلی';
+        text.className = 'hidden lg:inline text-amber-500';
+      }
+    }
+
+    function markPendingSync() {
+      pendingSync = true;
+      if (!supabaseClient || !currentAuthUser) {
+        updateSyncUI('offline');
+        return;
+      }
+      if (!navigator.onLine) {
+        updateSyncUI('offline');
+        return;
+      }
+      if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+      syncDebounceTimer = setTimeout(() => syncToCloud(false), 1200);
+    }
+
+    async function syncToCloud(manualClick = false) {
+      if (!supabaseClient || !currentAuthUser) {
+        updateSyncUI('offline');
+        if (manualClick) showToast('در حالت محلی/آزمایشی هستید. اطلاعات روی گوشی ذخیره شده است.', 'info');
+        return;
+      }
+      if (!navigator.onLine) {
+        pendingSync = true;
+        updateSyncUI('offline');
+        if (manualClick) showToast('📴 اینترنت قطع است؛ به محض اتصال خودکار ارسال می‌شود.', 'warning');
+        return;
+      }
+      updateSyncUI('syncing');
+      try {
+        const meta = computeMetabolics();
+        const medFlags = getMedicalTipsList().map(x => x.badge);
+        const payload = {
+          user_id: currentAuthUser.id,
+          email: currentAuthUser.email || state.profile.email || '',
+          first_name: state.profile.firstName || '',
+          last_name: state.profile.lastName || '',
+          goal: state.profile.goal || 'lean_bulk',
+          current_weight: Number(state.profile.weight) || 76,
+          target_weight: Number(state.profile.targetWeight) || 82,
+          program_days: Number(state.profile.programDays) || 90,
+          bmi: meta.bmi,
+          medical_flags: medFlags,
+          app_state: state,
+          consent_accepted: !!state.profile.consentAccepted,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await supabaseClient
+          .from('user_profiles')
+          .upsert(payload, { onConflict: 'user_id' });
+        if (error) throw error;
+        pendingSync = false;
+        updateSyncUI('synced');
+        if (manualClick) showToast('☁️ تمام اطلاعات با موفقیت در فضای ابری همگام‌سازی شد!', 'success');
+      } catch (err) {
+        pendingSync = true;
+        updateSyncUI('offline');
+        if (manualClick) showToast('خطا در همگام‌سازی ابری؛ دوباره تلاش کنید.', 'error');
+      }
+    }
+
+    async function pullFromCloud(user) {
+      if (!supabaseClient || !user) return false;
+      try {
+        const { data, error } = await supabaseClient
+          .from('user_profiles')
+          .select('app_state, first_name, last_name, email')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        if (!error && data && data.app_state) {
+          const d = getDefaultState();
+          state = {
+            ...d,
+            ...data.app_state,
+            profile: {
+              ...d.profile,
+              ...(data.app_state.profile || {}),
+              email: user.email || data.email || ''
+            }
+          };
+          saveState(true);
+          updateSyncUI('synced');
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    window.addEventListener('online', () => {
+      if (pendingSync && supabaseClient && currentAuthUser) {
+        syncToCloud(false);
+        showToast('🌐 اینترنت وصل شد؛ اطلاعات در حال همگام‌سازی است...', 'info');
+      }
+    });
+    window.addEventListener('offline', () => updateSyncUI('offline'));
+
+    function getFullName(p = state.profile) {
+      return `${p.firstName || ''} ${p.lastName || ''}`.trim() || 'کاربر عزیز';
+    }
+
+    // =========================================================================
+    // ۳. ورود، ثبت‌نام با Supabase (گوگل + ایمیل) و نسخه آزمایشی (Auth)
+    // =========================================================================
+    function switchAuthMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('authTabLoginBtn').className = isLogin ? 'py-2.5 rounded-xl btn-accent transition' : 'py-2.5 rounded-xl text-slate-600 dark:text-slate-300 transition';
+      document.getElementById('authTabRegBtn').className = !isLogin ? 'py-2.5 rounded-xl btn-accent transition' : 'py-2.5 rounded-xl text-slate-600 dark:text-slate-300 transition';
+    }
+    function getUsersDB() {
+      try { return JSON.parse(localStorage.getItem(AUTH_KEY) || '{}'); } catch (e) { return {}; }
+    }
+
+    async function handleGoogleLogin() {
+      if (!supabaseClient) {
+        showToast('برای ورود با گوگل، ابتدا اتصال Supabase را از دکمه «⚙️ اتصال ابری» یا اسکریپت Colab تنظیم کنید.', 'warning');
+        return;
+      }
+      try {
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin + window.location.pathname }
+        });
+        if (error) throw error;
+      } catch (err) {
+        showToast('خطا در ورود با گوگل: ' + (err.message || 'تنظیمات OAuth را بررسی کنید.'), 'error');
+      }
+    }
+
+    async function handleResetPassword() {
+      const email = document.getElementById('loginEmail').value.trim();
+      if (!email) {
+        showToast('ابتدا ایمیل خود را در کادر بالا وارد کنید.', 'warning');
+        return;
+      }
+      if (!supabaseClient) {
+        showToast('بازیابی رمز عبور فقط در حالت اتصال ابری Supabase فعال است.', 'info');
+        return;
+      }
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+        if (error) throw error;
+        showToast('📧 لینک بازیابی رمز عبور به ایمیل شما ارسال شد.', 'success');
+      } catch (err) {
+        showToast('خطا در ارسال ایمیل بازیابی: ' + err.message, 'error');
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('regFirstName').value.trim();
+      const lastName = document.getElementById('regLastName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value;
+      const height = parseFloat(document.getElementById('regHeight').value) || 176;
+      const weight = parseFloat(document.getElementById('regWeight').value) || 76;
+      const targetWeight = parseFloat(document.getElementById('regTargetWeight').value) || 82;
+      const consent = document.getElementById('regConsentCheckbox').checked;
+
+      if (!consent) {
+        showToast('لطفاً تیک موافقت با ذخیره امن اطلاعات را بزنید.', 'warning');
+        return;
+      }
+
+      if (supabaseClient) {
+        const btn = document.getElementById('regSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'در حال ساخت حساب...';
+        try {
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { data: { first_name: firstName, last_name: lastName } }
+          });
+          if (error) throw error;
+          currentAuthUser = data.user;
+          isAdminPreviewMode = false;
+          state = getDefaultState({ firstName, lastName, email, username: email, height, weight, targetWeight, consentAccepted: true });
+          saveState(true);
+          if (data.session) {
+            await syncToCloud(false);
+            enterApp();
+            switchTab('goals');
+            showToast(`خوش آمدی ${firstName} جان! حساب ابری شما ساخته شد.`, 'success');
+          } else {
+            showToast('📧 ایمیل تایید ارسال شد! لطفاً ایمیل خود را تایید کرده و وارد شوید.', 'success');
+            switchAuthMode('login');
+          }
+        } catch (err) {
+          showToast('خطا در ثبت‌نام: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'ساخت حساب و طراحی برنامه شخصی';
+        }
+        return;
+      }
+
+      // حالت محلی (بدون کلید Supabase)
+      const db = getUsersDB();
+      if (db[email]) {
+        showToast('این ایمیل قبلاً ثبت شده است. وارد شوید.', 'warning');
+        switchAuthMode('login');
+        return;
+      }
+      db[email] = { firstName, lastName, email, password, height, weight, targetWeight };
+      localStorage.setItem(AUTH_KEY, JSON.stringify(db));
+      isAdminPreviewMode = false;
+      state = getDefaultState({ firstName, lastName, email, username: email, height, weight, targetWeight, consentAccepted: true });
+      saveState(true);
+      localStorage.setItem(SESSION_KEY, email);
+      enterApp();
+      switchTab('goals');
+      showToast(`خوش آمدی ${firstName} جان! (ذخیره محلی فعال است)`, 'success');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+
+      if (supabaseClient) {
+        const btn = document.getElementById('loginSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'در حال ورود...';
+        try {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          currentAuthUser = data.user;
+          isAdminPreviewMode = false;
+          const pulled = await pullFromCloud(data.user);
+          if (!pulled) {
+            state = loadState(data.user.id) || getDefaultState({
+              firstName: data.user.user_metadata?.first_name || email.split('@')[0],
+              lastName: data.user.user_metadata?.last_name || '',
+              email,
+              username: email
+            });
+            await syncToCloud(false);
+          }
+          enterApp();
+          showToast(`خوش برگشتی ${state.profile.firstName} جان!`, 'success');
+        } catch (err) {
+          showToast('ایمیل یا رمز عبور اشتباه است.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'ورود به تندرست هوشمند';
+        }
+        return;
+      }
+
+      const db = getUsersDB();
+      if (!db[email] || db[email].password !== password) {
+        showToast('ایمیل یا رمز عبور اشتباه است.', 'error');
+        return;
+      }
+      isAdminPreviewMode = false;
+      state = loadState(email) || getDefaultState(db[email]);
+      localStorage.setItem(SESSION_KEY, email);
+      enterApp();
+      showToast(`خوش برگشتی ${state.profile.firstName} جان!`, 'success');
+    }
+
+    function demoLogin() {
+      currentAuthUser = null;
+      isAdminPreviewMode = false;
+      state = loadState('demo') || getDefaultState({
+        firstName: 'امیرحسین',
+        lastName: 'رضایی',
+        email: 'demo@tandorost.ir',
+        username: 'demo',
+        height: 176,
+        weight: 76,
+        targetWeight: 82,
+        programDays: 90,
+        goal: 'lean_bulk'
+      });
+      saveState(true);
+      localStorage.setItem(SESSION_KEY, 'demo');
+      enterApp();
+      showToast('⚡ ورود آزمایشی آفلاین انجام شد!', 'success');
+    }
+
+    function adminPreviewLogin() {
+      currentAuthUser = null;
+      isAdminPreviewMode = true;
+      state = loadState('demo') || getDefaultState({
+        firstName: 'مدیر',
+        lastName: 'سیستم',
+        email: 'admin@tandorost.ir',
+        username: 'admin_preview'
+      });
+      enterApp();
+      switchTab('admin');
+      showToast('🛡️ وارد حالت پیش‌نمایش پنل مدیریت شدید.', 'success');
+    }
+
+    async function logoutUser() {
+      if (supabaseClient) {
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+      }
+      currentAuthUser = null;
+      isAdminPreviewMode = false;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      showToast('از حساب کاربری خارج شدید.', 'info');
+    }
+
+    function isAdminUser() {
+      if (isAdminPreviewMode) return true;
+      const cfg = getEffectiveSupabaseConfig();
+      const userEmail = (currentAuthUser?.email || state.profile.email || '').toLowerCase();
+      return !!(cfg.adminEmail && userEmail && userEmail === cfg.adminEmail);
+    }
+
+    function updateAdminNavVisibility() {
+      const admin = isAdminUser();
+      document.getElementById('desktopAdminNavBtn')?.classList.toggle('hidden', !admin);
+      document.getElementById('mobileAdminNavBtn')?.classList.toggle('hidden', !admin);
+      const mobGrid = document.getElementById('mobileBottomNavGrid');
+      if (mobGrid) {
+        mobGrid.classList.toggle('grid-cols-6', admin);
+        mobGrid.classList.toggle('grid-cols-5', !admin);
+      }
+    }
+
+    function enterApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      updateAdminNavVisibility();
+      updateSyncUI(supabaseClient && currentAuthUser ? 'synced' : 'offline');
+      switchTab(state.activeTab || 'dashboard');
+      renderAll();
+      if (isAdminUser()) loadAdminUsers(false);
+    }
+
+    function setupAuthListener() {
+      if (!supabaseClient) return;
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_IN' && session?.user) {
+          currentAuthUser = session.user;
+          isAdminPreviewMode = false;
+          const pulled = await pullFromCloud(session.user);
+          if (!pulled) {
+            const fullName = session.user.user_metadata?.full_name || '';
+            const parts = fullName.split(' ');
+            state = loadState(session.user.id) || getDefaultState({
+              firstName: session.user.user_metadata?.first_name || parts[0] || session.user.email.split('@')[0],
+              lastName: session.user.user_metadata?.last_name || parts.slice(1).join(' ') || '',
+              email: session.user.email,
+              username: session.user.email
+            });
+            await syncToCloud(false);
+          }
+          enterApp();
+        }
+      });
+    }
+
+    // =========================================================================
+    // ۹. مودال ثبت وزن در هر زمان + موتور عیب‌یابی کارشناسی ۶ سوالی
+    // =========================================================================
+    function formatTimeAgoFa(msDiff) {
+      if (!msDiff || msDiff <= 0) return 'هم‌اکنون';
+      const mins = Math.floor(msDiff / 60000);
+      if (mins < 60) return `${toFaDigits(mins)} دقیقه پیش`;
+      const hours = Math.floor(mins / 60);
+      if (hours < 24) return `${toFaDigits(hours)} ساعت پیش`;
+      return `${toFaDigits(+(msDiff / 86400000).toFixed(1))} روز پیش`;
+    }
+
+    function openWeightCheckinModal(prefillWeight) {
+      const hist = state.weightHistory || [];
+      const last = hist[hist.length - 1] || { weight: state.profile.weight, timestamp: Date.now() };
+      document.getElementById('wcLastRecordInfo').textContent = `آخرین وزن ثبت‌شده: ${toFaDigits(last.weight)} ک‌گ (${formatTimeAgoFa(Date.now() - (last.timestamp || Date.now()))})`;
+      document.getElementById('wcInputWeight').value = prefillWeight || state.profile.weight;
+      document.getElementById('wcExpertReportBox').classList.add('hidden');
+      previewWeightDelta();
+      openModal('weightCheckinModal');
+    }
+
+    function quickWeightCheckinFromDash() {
+      const val = parseFloat(document.getElementById('newWeightInput').value);
+      openWeightCheckinModal(!isNaN(val) && val > 20 ? val : state.profile.weight);
+    }
+
+    function previewWeightDelta() {
+      const val = parseFloat(document.getElementById('wcInputWeight').value);
+      const hist = state.weightHistory || [];
+      const last = hist[hist.length - 1] || { weight: state.profile.weight, timestamp: Date.now() };
+      const previewEl = document.getElementById('wcDeltaPreview');
+      const warnEl = document.getElementById('wcShortTermWarning');
+      if (isNaN(val)) { previewEl.textContent = 'اختلاف: --'; return; }
+      const diff = +(val - last.weight).toFixed(2);
+      const daysElapsed = +((Date.now() - (last.timestamp || Date.now())) / 86400000).toFixed(2);
+      previewEl.innerHTML = `<span class="text-accent">${diff > 0 ? '+' : ''}${toFaDigits(diff)} ک‌گ</span> <span class="text-[10px] text-slate-400">(${formatTimeAgoFa(Date.now() - (last.timestamp || Date.now()))})</span>`;
+      warnEl.classList.toggle('hidden', !(daysElapsed < 3 && Math.abs(diff) >= 0.2));
+    }
+
+    function applyAIRec(type) {
+      if (type === 'add_snack') {
+        state.extraSnackAdded = true;
+        saveState();
+        renderAll();
+        showToast('🍽️ میان‌وعده +۲۵۰ کالری به برنامه تغذیه اضافه شد!', 'success');
+      }
+    }
+
+    function submitAnytimeWeightCheckin() {
+      const val = parseFloat(document.getElementById('wcInputWeight').value);
+      if (isNaN(val) || val < 25 || val > 250) { showToast('لطفاً وزن معتبر وارد کنید.', 'warning'); return; }
+      const hist = state.weightHistory || [];
+      const last = hist[hist.length - 1] || { weight: state.profile.weight, timestamp: Date.now() - 86400000 };
+      const now = Date.now();
+      const diff = +(val - last.weight).toFixed(2);
+      const daysElapsed = +((now - (last.timestamp || now)) / 86400000).toFixed(2);
+
+      const q1 = document.getElementById('wcQ1Condition').value;
+      const q2 = document.getElementById('wcQ2Water').value;
+      const q3 = document.getElementById('wcQ3Activity').value;
+      const q4 = document.getElementById('wcQ4Food').value;
+      const q5 = document.getElementById('wcQ5Sleep').value;
+      const q6 = document.getElementById('wcQ6Digestion').value;
+      const isGainGoal = state.profile.targetWeight > state.profile.weight;
+
+      let cause = 'روند طبیعی و متعادل';
+      let tag = daysElapsed < 3 ? 'نوسان کوتاه‌مدت (آب/گلیکوژن)' : 'روند واقعی';
+      const tips = [];
+      const actions = [];
+
+      if (daysElapsed < 3 && Math.abs(diff) >= 0.2) {
+        cause = 'نوسان موقت آب بدن، گلیکوژن یا محتویات معده';
+        tips.push('در بازه کمتر از ۳ روز، تغییر وزن معمولاً ناشی از آب و گلیکوژن است نه تغییر واقعی چربی یا عضله.');
+        if (q2 === 'low' || q2 === 'high_sweat') { tips.push('همین الان ۲ لیوان آب اضافه بنوشید.'); actions.push({ label: '💧 +۲ لیوان آب', fn: 'updateWater(2)' }); }
+        if (q4 === 'salty') tips.push('غذای پرنمک باعث حبس آب موقت شده است.');
+        if (q1 !== 'fasted') tips.push('برای مقایسه دقیق، ۳ روز دیگر صبح ناشتا وزن‌کشی کنید.');
+      } else if (isGainGoal && diff <= 0 && daysElapsed >= 3) {
+        tag = 'نیاز به تعدیل کالری';
+        cause = q3 === 'heavy' ? 'کسری کالری ناشی از فعالیت بالا' : 'توقف وزن واقعی';
+        tips.push('پیشنهاد می‌شود ۲۵۰ کالری به میان‌وعده روزانه اضافه کنید.');
+        actions.push({ label: '🍽️ افزودن +۲۵۰ کالری', fn: "applyAIRec('add_snack')" });
+      } else {
+        cause = 'پیشرفت مثبت و همسو با هدف';
+        tips.push('عالی پیش می‌روید! همین نظم را ادامه دهید.');
+      }
+      if (q5 === 'poor') tips.push('کم‌خوابی و استرس کورتیزول را بالا می‌برد و روی احتباس آب و ریکاوری اثر منفی دارد.');
+      if (q6 === 'constipation') tips.push('نفخ و یبوست وزن ترازو را کاذب بالا می‌برد؛ آب و فیبر را افزایش دهید.');
+
+      const summary = `${state.profile.firstName} جان، تغییر وزن (${diff > 0 ? '+' : ''}${toFaDigits(diff)} ک‌گ) بررسی شد. تشخیص اصلی: ${cause}.`;
+      state.weightHistory.push({ id: 'w_' + now, timestamp: now, day: state.currentDay, weight: val, diff, daysElapsed, tag, cause, summary });
+      state.profile.weight = val;
+      saveState();
+
+      document.getElementById('wcReportCause').textContent = `تشخیص علت اصلی: ${cause}`;
+      document.getElementById('wcReportTag').textContent = tag;
+      document.getElementById('wcReportSummary').textContent = summary;
+      document.getElementById('wcReportTips').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+      document.getElementById('wcReportActions').innerHTML = actions.map(a => `<button onclick="${a.fn}" class="px-3 py-1.5 rounded-xl btn-accent font-extrabold text-[11px] transition">${a.label}</button>`).join('');
+      document.getElementById('wcExpertReportBox').classList.remove('hidden');
+
+      speakText(summary);
+      renderAll();
+      showToast('⚖️ وزن جدید ثبت و تحلیل کارشناسی انجام شد!', 'success');
+    }
+
+    function renderWeightHistoryTable() {
+      const wrap = document.getElementById('weightHistoryTableWrap');
+      if (!wrap) return;
+      const hist = (state.weightHistory || []).slice().reverse();
+      wrap.innerHTML = `
+        <table class="w-full text-right min-w-[340px]">
+          <thead class="bg-slate-100 dark:bg-slate-800/80 text-[11px] text-slate-500 dark:text-slate-400">
+            <tr><th class="p-2">زمان</th><th class="p-2">وزن</th><th class="p-2">اختلاف</th><th class="p-2">برچسب تحلیل</th><th class="p-2 text-center no-print">حذف</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            ${hist.map(r => {
+              const timeStr = new Date(r.timestamp || Date.now()).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+              const diffColor = r.diff < 0 ? 'text-rose-500' : r.diff > 0 ? 'text-emerald-500' : 'text-slate-400';
+              return `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <td class="p-2 font-semibold whitespace-nowrap">روز ${toFaDigits(r.day)} <span class="text-[10px] text-slate-400">(${timeStr})</span></td>
+                  <td class="p-2 font-black whitespace-nowrap">${toFaDigits(r.weight)} ک‌گ</td>
+                  <td class="p-2 font-bold ${diffColor} whitespace-nowrap">${r.diff > 0 ? '+' : ''}${toFaDigits(r.diff)}</td>
+                  <td class="p-2"><span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 dark:text-indigo-300 text-[10px] font-bold">${r.tag || 'ثبت‌شده'}</span></td>
+                  <td class="p-2 text-center no-print"><button onclick="deleteWeightRecord('${r.id}')" class="text-rose-400 hover:text-rose-500 font-bold">✕</button></td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function deleteWeightRecord(id) {
+      if (state.weightHistory.length <= 1) { showToast('حداقل یک رکورد وزن باید باقی بماند.', 'warning'); return; }
+      state.weightHistory = state.weightHistory.filter(x => x.id !== id);
+      state.profile.weight = state.weightHistory[state.weightHistory.length - 1].weight;
+      saveState();
+      renderAll();
+      showToast('رکورد وزن حذف شد.', 'info');
+    }
+
+    // =========================================================================
+    // ۱۰. چت مربی هوشمند + صوت + مرکز مجوزها
+    // =========================================================================
+    function speakText(text) {
+      if (!state.voiceEnabled && !state.permissions.voiceReport) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'fa-IR';
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+    function toggleVoiceReadout() {
+      state.voiceEnabled = !state.voiceEnabled;
+      state.permissions.voiceReport = state.voiceEnabled;
+      saveState();
+      renderVoiceBtn();
+      updatePermissionsHeaderBadge();
+    }
+    function renderVoiceBtn() {
+      const btn = document.getElementById('voiceToggleBtn');
+      if (btn) btn.textContent = `🔊 ${state.voiceEnabled ? 'روشن' : 'خاموش'}`;
+    }
+
+    function generateLocalAIReply(q) {
+      const p = state.profile;
+      const ev = evaluateCurrentPlan();
+      const s = q.toLowerCase();
+      const medTips = getMedicalTipsList();
+
+      if (s.includes('علمی') || s.includes('برنامه') || s.includes('روز')) {
+        const statusText = ev.status === 'safe' ? 'کاملاً علمی و ایمن' : ev.status === 'challenge' ? 'چالشی و لب مرز علمی' : 'خارج از استاندارد علمی و پرریسک';
+        return `${p.firstName} جان، برنامه فعلی تو (${ev.deltaKg > 0 ? '+' : ''}${toFaDigits(ev.deltaKg)} ک‌گ در ${toFaDigits(ev.days)} روز با کالری ${toFaDigits(ev.targetKcal)}) در وضعیت «${statusText}» قرار دارد. بازه علمی پیشنهادی من برای تو ${toFaDigits(ev.recommendedDays)} روز است، اما در تب «🎯 اهداف و برنامه» اختیار کامل تغییر با خودت است.`;
+      }
+      if (s.includes('استاپ') || s.includes('توقف') || s.includes('وزن')) {
+        return `${p.firstName} جان، نوسان وزن در کمتر از ۳ روز معمولاً به خاطر آب بدن و گلیکوژن است نه چربی یا عضله! از دکمه «⚖️ ثبت وزن» بالا برای عیب‌یابی ۶ سوالی استفاده کن.`;
+      }
+      if (s.includes('پزشکی') || s.includes('تیروئید') || s.includes('دیابت')) {
+        return medTips.length
+          ? `${p.firstName} جان، موارد پزشکی فعال تو: ${medTips.map(x => x.badge).join('، ')}. تمام هشدارها روی برنامه تغذیه تو اعمال شده‌اند.`
+          : `${p.firstName} جان، مورد پزشکی خاصی ثبت نکرده‌ای. در تب «🩺 آزمون‌ها» می‌توانی پروفایل سلامت را تکمیل کنی.`;
+      }
+      return `${p.firstName} جان، امروز روز ${toFaDigits(state.currentDay)} از برنامه ${toFaDigits(ev.days)} روزه توست. کالری هدف ${toFaDigits(ev.targetKcal)} و پروتئین ${toFaDigits(ev.proteinG)} گرم است. هر سوالی داری بپرس!`;
+    }
+
+    function sendQuickAI(text) {
+      document.getElementById('aiChatInput').value = text;
+      handleAIChatSubmit({ preventDefault: () => {} });
+    }
+    function handleAIChatSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('aiChatInput');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      state.aiMessages.push({ role: 'user', text: q });
+      const reply = generateLocalAIReply(q);
+      state.aiMessages.push({ role: 'ai', text: reply });
+      saveState();
+      renderAIChat();
+      speakText(reply);
+    }
+    function renderAIChat() {
+      const wrap = document.getElementById('aiChatMessages');
+      if (!wrap) return;
+      wrap.innerHTML = (state.aiMessages || []).map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-start' : 'justify-end'}">
+          <div class="max-w-[88%] p-2.5 rounded-2xl leading-relaxed ${m.role === 'user' ? 'btn-accent font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold'}">${m.text}</div>
+        </div>
+      `).join('');
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    const PERM_LABELS = [
+      { key: 'localStorage', label: 'ذخیره‌سازی امن محلی روی دستگاه' },
+      { key: 'medicalFilter', label: 'فیلتر ایمنی پزشکی روی وعده‌های غذایی' },
+      { key: 'voiceReport', label: 'خوانش صوتی گزارش‌های کارشناسی' },
+      { key: 'smartReminder', label: 'یادآور هوشمند آب و ثبت وزن' },
+      { key: 'sleepCalib', label: 'کالیبراسیون الگوریتم خواب' }
+    ];
+    function openPermissionsModal() {
+      document.getElementById('permissionsToggleList').innerHTML = PERM_LABELS.map(item => `
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer">
+          <span class="font-bold">${item.label}</span>
+          <input type="checkbox" ${state.permissions[item.key] ? 'checked' : ''} onchange="togglePermission('${item.key}')" class="w-4 h-4 accent-indigo-500" />
+        </label>
+      `).join('');
+      openModal('permissionsModal');
+    }
+    function togglePermission(key) {
+      state.permissions[key] = !state.permissions[key];
+      if (key === 'voiceReport') state.voiceEnabled = state.permissions[key];
+      saveState();
+      updatePermissionsHeaderBadge();
+      renderVoiceBtn();
+      applyMedicalBadgesToMeals();
+    }
+    function updatePermissionsHeaderBadge() {
+      const count = Object.values(state.permissions || {}).filter(Boolean).length;
+      document.getElementById('headerPermCount').textContent = `${toFaDigits(count)}/۵`;
+    }
+
+    // =========================================================================
+    // ۱۱. رندر کامل و شروع برنامه
+    // =========================================================================
+    // ۱۱. پنل مدیریت کاربران (Admin Panel) + خروجی Excel (CSV فارسی با BOM)
+    // =========================================================================
+    const SAMPLE_ADMIN_USERS = [
+      {
+        user_id: 'sample_1',
+        email: 'sara.mohammadi@gmail.com',
+        first_name: 'سارا',
+        last_name: 'محمدی',
+        goal: 'fat_loss',
+        current_weight: 68.5,
+        target_weight: 60,
+        program_days: 90,
+        bmi: 25.1,
+        medical_flags: ['⚠️ کم‌کاری تیروئید', '🩸 کم‌خونی فقر آهن'],
+        updated_at: new Date(Date.now() - 3600000 * 2).toISOString(),
+        app_state: { profile: { age: 29, height: 165, gender: 'female' }, preferences: { location: 'home_dumbbell', workoutDays: 4, dietStyle: 'balanced' }, weightHistory: [{ day: 1, weight: 70 }, { day: 14, weight: 68.5 }] }
+      },
+      {
+        user_id: 'sample_2',
+        email: 'reza.karimi@gmail.com',
+        first_name: 'رضا',
+        last_name: 'کریمی',
+        goal: 'lean_bulk',
+        current_weight: 74,
+        target_weight: 81,
+        program_days: 120,
+        bmi: 22.8,
+        medical_flags: [],
+        updated_at: new Date(Date.now() - 3600000 * 18).toISOString(),
+        app_state: { profile: { age: 24, height: 180, gender: 'male' }, preferences: { location: 'gym', workoutDays: 5, dietStyle: 'high_protein' }, weightHistory: [{ day: 1, weight: 72.5 }, { day: 20, weight: 74 }] }
+      },
+      {
+        user_id: 'sample_3',
+        email: 'mahdi.hosseini@gmail.com',
+        first_name: 'مهدی',
+        last_name: 'حسینی',
+        goal: 'recomp',
+        current_weight: 84,
+        target_weight: 80,
+        program_days: 75,
+        bmi: 26.8,
+        medical_flags: ['🫀 کبد چرب / چربی خون'],
+        updated_at: new Date(Date.now() - 86400000 * 2).toISOString(),
+        app_state: { profile: { age: 35, height: 177, gender: 'male' }, preferences: { location: 'gym', workoutDays: 3, dietStyle: 'economic' }, weightHistory: [{ day: 1, weight: 85.2 }, { day: 10, weight: 84 }] }
+      }
+    ];
+
+    async function loadAdminUsers(showFeedback = false) {
+      if (!isAdminUser()) return;
+      const badge = document.getElementById('adminModeBadge');
+      if (supabaseClient && currentAuthUser && !isAdminPreviewMode) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('user_profiles')
+            .select('*')
+            .order('updated_at', { ascending: false });
+          if (error) throw error;
+          adminUsersCache = data || [];
+          if (badge) badge.textContent = '☁️ داده واقعی Supabase';
+          if (showFeedback) showToast(`✅ ${toFaDigits(adminUsersCache.length)} کاربر از دیتابیس دریافت شد.`, 'success');
+        } catch (err) {
+          adminUsersCache = SAMPLE_ADMIN_USERS;
+          if (badge) badge.textContent = '⚠️ خطا در دریافت (نمایش نمونه)';
+          if (showFeedback) showToast('خطا در دریافت لیست کاربران: ' + err.message, 'error');
+        }
+      } else {
+        adminUsersCache = SAMPLE_ADMIN_USERS;
+        if (badge) badge.textContent = 'حالت پیش‌نمایش (۳ کاربر نمونه)';
+        if (showFeedback) showToast('لیست نمونه بروزرسانی شد.', 'info');
+      }
+      renderAdminUsersList();
+    }
+
+    function renderAdminUsersList() {
+      const container = document.getElementById('adminUsersContainer');
+      if (!container) return;
+      const q = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
+      const goalF = document.getElementById('adminGoalFilter')?.value || 'all';
+
+      const filtered = adminUsersCache.filter(u => {
+        const full = `${u.first_name || ''} ${u.last_name || ''} ${u.email || ''}`.toLowerCase();
+        const matchQ = !q || full.includes(q);
+        const matchG = goalF === 'all' || u.goal === goalF;
+        return matchQ && matchG;
+      });
+
+      // آمار کلی
+      document.getElementById('adminStatTotal').textContent = toFaDigits(adminUsersCache.length);
+      const medCount = adminUsersCache.filter(u => Array.isArray(u.medical_flags) && u.medical_flags.length > 0).length;
+      document.getElementById('adminStatMedical').textContent = toFaDigits(medCount);
+      const avgDays = adminUsersCache.length ? Math.round(adminUsersCache.reduce((s, u) => s + (Number(u.program_days) || 0), 0) / adminUsersCache.length) : 0;
+      document.getElementById('adminStatAvgDays').textContent = `${toFaDigits(avgDays)} روز`;
+      document.getElementById('adminStatLastSync').textContent = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">کاربری با این مشخصات یافت نشد.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map((u, idx) => {
+        const goalTitle = (GOAL_TYPES.find(g => g.id === u.goal) || { title: u.goal || '-' }).title;
+        const medBadges = Array.isArray(u.medical_flags) && u.medical_flags.length
+          ? u.medical_flags.map(f => `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500 text-[10px] font-bold">${f}</span>`).join('')
+          : '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">سالم</span>';
+        const updatedStr = u.updated_at ? new Date(u.updated_at).toLocaleDateString('fa-IR') : '-';
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-black text-sm">${u.first_name || ''} ${u.last_name || ''}</span>
+                <span class="text-[11px] text-slate-500" dir="ltr">${u.email || ''}</span>
+                <span class="px-2 py-0.5 rounded-full bg-accent-soft text-accent text-[10px] font-black">${goalTitle}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                <span>وزن: <strong>${toFaDigits(u.current_weight)} ← ${toFaDigits(u.target_weight)} ک‌گ</strong></span>
+                <span>•</span>
+                <span>مدت: <strong>${toFaDigits(u.program_days)} روز</strong></span>
+                <span>•</span>
+                <span>BMI: <strong>${toFaDigits(u.bmi || '-')}</strong></span>
+                <span>•</span>
+                <span class="text-slate-400">بروزرسانی: ${updatedStr}</span>
+              </div>
+              <div class="flex flex-wrap gap-1 pt-0.5">${medBadges}</div>
+            </div>
+            <button onclick="openAdminUserDetail(${idx})" class="px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 font-black text-xs shrink-0 self-start sm:self-center transition">
+              👁️ مشاهده پرونده کامل
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAdminUserDetail(idx) {
+      const u = adminUsersCache[idx];
+      if (!u) return;
+      document.getElementById('audFullName').textContent = `${u.first_name || ''} ${u.last_name || ''}`;
+      document.getElementById('audEmail').textContent = u.email || '';
+      const st = u.app_state || {};
+      const hist = Array.isArray(st.weightHistory) ? st.weightHistory : [];
+      const pref = st.preferences || {};
+      document.getElementById('audBody').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><div class="text-[10px] text-slate-500">وزن فعلی</div><div class="font-black">${toFaDigits(u.current_weight)} ک‌گ</div></div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><div class="text-[10px] text-slate-500">وزن هدف</div><div class="font-black text-accent">${toFaDigits(u.target_weight)} ک‌گ</div></div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><div class="text-[10px] text-slate-500">مدت دوره</div><div class="font-black">${toFaDigits(u.program_days)} روز</div></div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><div class="text-[10px] text-slate-500">BMI</div><div class="font-black">${toFaDigits(u.bmi || '-')}</div></div>
+        </div>
+        <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20">
+          <div class="font-black text-rose-500 mb-1">🩺 هشدارهای پزشکی ثبت‌شده:</div>
+          <div>${Array.isArray(u.medical_flags) && u.medical_flags.length ? u.medical_flags.join(' | ') : 'مورد پزشکی خاصی ثبت نشده است.'}</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <div class="font-black mb-1">⚙️ عادات و ترجیحات:</div>
+          <div>محل تمرین: ${pref.location || '-'} | روزهای تمرین: ${toFaDigits(pref.workoutDays || '-')} | سبک تغذیه: ${pref.dietStyle || '-'}</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <div class="font-black mb-1">⚖️ تاریخچه وزن‌کشی‌ها (${toFaDigits(hist.length)} رکورد):</div>
+          <div class="space-y-1">${hist.length ? hist.map(h => `<div>روز ${toFaDigits(h.day)}: <strong>${toFaDigits(h.weight)} ک‌گ</strong> ${h.tag ? `(${h.tag})` : ''}</div>`).join('') : 'رکوردی ثبت نشده.'}</div>
+        </div>
+      `;
+      openModal('adminUserDetailModal');
+    }
+
+    function exportAdminCSV() {
+      if (!adminUsersCache.length) {
+        showToast('کاربری برای خروجی گرفتن وجود ندارد.', 'warning');
+        return;
+      }
+      const headers = ['نام', 'نام خانوادگی', 'ایمیل', 'هدف', 'وزن فعلی', 'وزن هدف', 'مدت دوره (روز)', 'BMI', 'هشدارهای پزشکی', 'آخرین بروزرسانی'];
+      const rows = adminUsersCache.map(u => [
+        u.first_name || '',
+        u.last_name || '',
+        u.email || '',
+        u.goal || '',
+        u.current_weight || '',
+        u.target_weight || '',
+        u.program_days || '',
+        u.bmi || '',
+        Array.isArray(u.medical_flags) ? u.medical_flags.join(' - ') : '',
+        u.updated_at || ''
+      ]);
+      const csvContent = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tandorost_users_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('📥 فایل اکسل (CSV فارسی) دانلود شد.', 'success');
+    }
+
+    // =========================================================================
+    // ۱۲. رندر کامل و شروع برنامه
+    // =========================================================================
+    function renderAll() {
+      renderHeaderAndDashboard();
+      renderGoalsUI();
+      renderNutrition();
+      renderWorkout();
+      renderTestsUI();
+      renderWeightHistoryTable();
+      renderAIChat();
+      renderVoiceBtn();
+      updatePermissionsHeaderBadge();
+      updateAdminNavVisibility();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initTheme();
+      initSupabaseClient();
+      setupAuthListener();
+
+      if (supabaseClient) {
+        try {
+          const { data: { session } } = await supabaseClient.auth.getSession();
+          if (session?.user) {
+            currentAuthUser = session.user;
+            const pulled = await pullFromCloud(session.user);
+            if (!pulled) {
+              state = loadState(session.user.id) || getDefaultState({
+                firstName: session.user.user_metadata?.first_name || session.user.email.split('@')[0],
+                lastName: session.user.user_metadata?.last_name || '',
+                email: session.user.email,
+                username: session.user.email
+              });
+            }
+            enterApp();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const activeUser = localStorage.getItem(SESSION_KEY);
+      if (activeUser) {
+        const loaded = loadState(activeUser);
+        if (loaded) {
+          state = loaded;
+          enterApp();
+          return;
+        }
+      }
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
