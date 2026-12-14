@@ -2342,5 +2342,38 @@
       document.getElementById('appShell').classList.add('hidden');
     });
   </script>
+
+<!-- GOOGLE_LOGIN_FIX_START -->
+<script>
+window.handleGoogleLogin = async function() {
+  try {
+    const redirectTo = window.location.origin + window.location.pathname;
+    let client = window.sbClient || window.supabaseClient || null;
+
+    if (!client && window.supabase && typeof window.supabase.createClient === "function") {
+      client = window.supabase.createClient("https://xdocdmlwgdrowbyxaebc.supabase.co", "sb_publishable_OJI6NkTz4RFSTbDaymcojA_jJkVJPUM");
+      window.sbClient = client;
+    }
+
+    if (!client || !client.auth || typeof client.auth.signInWithOAuth !== "function") {
+      alert("سرویس Supabase هنوز بارگذاری نشده است. لطفاً صفحه را رفرش (Ctrl+F5) کنید.");
+      return;
+    }
+
+    const { error } = await client.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo }
+    });
+
+    if (error) {
+      alert("خطای ورود با گوگل: " + (error.message || JSON.stringify(error)));
+    }
+  } catch (e) {
+    alert("خطا در اجرای ورود با گوگل: " + (e && e.message ? e.message : String(e)));
+  }
+};
+</script>
+<!-- GOOGLE_LOGIN_FIX_END -->
+
 </body>
 </html>
