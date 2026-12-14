@@ -2378,5 +2378,141 @@ window.handleGoogleLogin = async function() {
 </script>
 <!-- GOOGLE_LOGIN_FIX_END -->
 
+
+<!-- GOOGLE_AUTH_SESSION_FIX_START -->
+<script>
+(function() {
+  const SB_URL = "https://xdocdmlwgdrowbyxaebc.supabase.co";
+  const SB_KEY = "sb_publishable_OJI6NkTz4RFSTbDaymcojA_jJkVJPUM";
+  const ADMIN_MAIL = "".toLowerCase();
+
+  function getClient() {
+    if (window.sbClient && window.sbClient.auth) return window.sbClient;
+    if (window.supabaseClient && window.supabaseClient.auth) return window.supabaseClient;
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      window.sbClient = window.supabase.createClient(SB_URL, SB_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
+      return window.sbClient;
+    }
+    return null;
+  }
+
+  function activateAppForUser(user) {
+    if (!user || !user.email) return;
+    const email = user.email;
+    const meta = user.user_metadata || {};
+    const fullName = meta.full_name || meta.name || email.split("@")[0];
+    const parts = fullName.trim().split(/\s+/);
+    const firstName = meta.given_name || parts[0] || "کاربر";
+    const lastName = meta.family_name || parts.slice(1).join(" ") || "";
+
+    try {
+      if (typeof state === "object" && state) {
+        state.isLoggedIn = true;
+        state.userEmail = email;
+        state.authProvider = "google";
+        state.profile = state.profile || {};
+        state.profile.email = email;
+        if (!state.profile.firstName) state.profile.firstName = firstName;
+        if (!state.profile.lastName) state.profile.lastName = lastName;
+        state.profile.name = (state.profile.firstName + " " + state.profile.lastName).trim() || fullName;
+        if (ADMIN_MAIL && email.toLowerCase() === ADMIN_MAIL) {
+          state.isAdmin = true;
+        }
+        if (typeof saveState === "function") saveState();
+      }
+    } catch (e) {
+      console.warn("State sync warning:", e);
+    }
+
+    const hideSelectors = [
+      "#authScreen", "#loginScreen", "#loginModal", "#authModal",
+      "[data-auth-screen]", ".auth-overlay", ".login-overlay"
+    ];
+    hideSelectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => {
+        el.classList.add("hidden");
+        el.style.display = "none";
+      });
+    });
+
+    const showSelectors = ["#app", "#mainApp", "#dashboard", "main"];
+    showSelectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => {
+        el.classList.remove("hidden");
+        if (getComputedStyle(el).display === "none") el.style.display = "";
+      });
+    });
+
+    document.querySelectorAll("div, section").forEach(el => {
+      const txt = (el.innerText || "").trim();
+      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : { width: 0, height: 0 };
+      const isFullOverlay = rect.width > window.innerWidth * 0.8 && rect.height > window.innerHeight * 0.7;
+      if (isFullOverlay && txt.includes("ورود با گوگل") && !txt.includes("تغییر وزن") && !txt.includes("کالری")) {
+        el.classList.add("hidden");
+        el.style.display = "none";
+      }
+    });
+
+    if (typeof renderAll === "function") {
+      try { renderAll(); } catch (e) {}
+    }
+    if (typeof updateAuthUI === "function") {
+      try { updateAuthUI(); } catch (e) {}
+    }
+
+    if (window.location.hash && (window.location.hash.includes("access_token") || window.location.hash.includes("error"))) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }
+
+  window.handleGoogleLogin = async function() {
+    try {
+      const client = getClient();
+      if (!client || !client.auth || typeof client.auth.signInWithOAuth !== "function") {
+        alert("سرویس Supabase بارگذاری نشده است. صفحه را رفرش کنید.");
+        return;
+      }
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo }
+      });
+      if (error) {
+        alert("خطای ورود با گوگل: " + (error.message || JSON.stringify(error)));
+      }
+    } catch (err) {
+      alert("خطا در شروع ورود با گوگل: " + (err && err.message ? err.message : String(err)));
+    }
+  };
+
+  window.addEventListener("load", async () => {
+    const client = getClient();
+    if (!client || !client.auth) return;
+
+    client.auth.onAuthStateChange((_event, session) => {
+      if (session && session.user) {
+        activateAppForUser(session.user);
+      }
+    });
+
+    try {
+      const { data } = await client.auth.getSession();
+      if (data && data.session && data.session.user) {
+        activateAppForUser(data.session.user);
+      }
+    } catch (e) {
+      console.warn("getSession check failed:", e);
+    }
+  });
+})();
+</script>
+<!-- GOOGLE_AUTH_SESSION_FIX_END -->
+
 </body>
 </html>
